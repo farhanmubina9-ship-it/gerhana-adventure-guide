@@ -2,6 +2,10 @@ import Hero from "@/components/Hero";
 import LearningCard from "@/components/LearningCard";
 import PrayerSteps from "@/components/PrayerSteps";
 import MotivationSection from "@/components/MotivationSection";
+import ProgressTracker from "@/components/ProgressTracker";
+import AchievementBadges from "@/components/AchievementBadges";
+import QuizSection from "@/components/QuizSection";
+import Certificate from "@/components/Certificate";
 import { BookOpen, Sun, Clock, Lightbulb } from "lucide-react";
 
 const Index = () => {
@@ -88,6 +92,10 @@ const Index = () => {
 
       <PrayerSteps />
       <MotivationSection />
+      <ProgressTracker />
+      <AchievementBadges />
+      <QuizSection />
+      <Certificate />
 
       <footer className="py-8 px-4 bg-gradient-to-r from-primary/10 via-secondary/10 to-primary/10 border-t border-border">
         <div className="container mx-auto text-center">
