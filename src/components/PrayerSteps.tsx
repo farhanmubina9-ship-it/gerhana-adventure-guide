@@ -119,10 +119,33 @@ const PrayerSteps = () => {
 
         <div className="mt-8 max-w-4xl mx-auto">
           <Card className="p-6 bg-gradient-to-r from-accent/10 to-accent/5 border-2 border-accent/30">
-            <p className="text-center text-foreground">
-              <strong className="text-accent">💡 Catatan Penting:</strong> Salat Gerhana dilakukan dengan 2 rakaat, 
-              masing-masing rakaat memiliki 2 rukuk dan 2 sujud. Bacaan dipanjangkan sebagai bentuk taqarrub kepada Allah SWT.
-            </p>
+            <div className="flex flex-col items-center gap-4">
+              <p className="text-center text-foreground">
+                <strong className="text-accent">💡 Catatan Penting:</strong> Salat Gerhana dilakukan dengan 2 rakaat, 
+                masing-masing rakaat memiliki 2 rukuk dan 2 sujud. Bacaan dipanjangkan sebagai bentuk taqarrub kepada Allah SWT.
+              </p>
+              <Button 
+                onClick={handleToggleComplete}
+                variant={isCompleted ? "default" : "outline"}
+                className={`transition-all duration-300 ${
+                  isCompleted 
+                    ? 'bg-green-500 hover:bg-green-600 text-white' 
+                    : ''
+                }`}
+              >
+                {isCompleted ? (
+                  <>
+                    <CheckCircle2 className="w-4 h-4 mr-2" />
+                    Selesai ✓
+                  </>
+                ) : (
+                  <>
+                    <Circle className="w-4 h-4 mr-2" />
+                    Tandai Selesai
+                  </>
+                )}
+              </Button>
+            </div>
           </Card>
           
 

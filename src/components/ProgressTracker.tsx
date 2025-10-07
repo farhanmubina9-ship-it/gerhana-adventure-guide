@@ -33,30 +33,17 @@ const ProgressTracker = () => {
   ]);
 
   useEffect(() => {
-    const updateProgress = () => {
-      const progress = getProgress();
-      setModules((prev) =>
-        prev.map((m) => ({
-          ...m,
-          // Map: 1,2,3,5 dari Materi; 4 dari Tata Cara; 6 dari Quiz
-          completed:
-            m.id === "4"
-              ? progress.prayerDone
-              : m.id === "6"
-              ? progress.quizScore >= 60
-              : progress.completedModules.includes(m.id),
-        })),
-      );
-    };
-
-    updateProgress();
-    
-    // Listen untuk perubahan dari komponen lain
-    window.addEventListener('storage', updateProgress);
-    
-    return () => {
-      window.removeEventListener('storage', updateProgress);
-    };
+    const progress = getProgress();
+    setModules((prev) =>
+      prev.map((m) => ({
+        ...m,
+        // Map: 1,2,3,5 dari Materi; 4 dari Tata Cara; 6 dari Quiz
+        completed:
+          m.id === "6"
+            ? progress.quizScore >= 60
+            : progress.completedModules.includes(m.id),
+      })),
+    );
   }, []);
 
   const completedCount = modules.filter(m => m.completed).length;
