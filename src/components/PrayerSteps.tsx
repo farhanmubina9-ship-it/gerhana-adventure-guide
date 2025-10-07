@@ -119,32 +119,35 @@ const PrayerSteps = () => {
 
         <div className="mt-8 max-w-4xl mx-auto">
           <Card className="p-6 bg-gradient-to-r from-accent/10 to-accent/5 border-2 border-accent/30">
-            <div className="flex flex-col items-center gap-4">
-              <p className="text-center text-foreground">
-                <strong className="text-accent">💡 Catatan Penting:</strong> Salat Gerhana dilakukan dengan 2 rakaat, 
-                masing-masing rakaat memiliki 2 rukuk dan 2 sujud. Bacaan dipanjangkan sebagai bentuk taqarrub kepada Allah SWT.
+            <div className="text-center">
+              <div className="text-accent text-2xl mb-2">
+                💡
+              </div>
+              <h4 className="font-bold text-accent mb-3">Catatan Penting</h4>
+              <p className="text-foreground leading-relaxed mb-4">
+                Salat Gerhana dilakukan dengan 2 rakaat, masing-masing rakaat memiliki 2 rukuk dan 2 sujud. 
+                Bacaan dipanjangkan sebagai bentuk taqarrub kepada Allah SWT.
               </p>
-              <Button 
+              <button 
                 onClick={handleToggleComplete}
-                variant={isCompleted ? "default" : "outline"}
-                className={`transition-all duration-300 ${
+                className={`text-sm font-medium transition-colors ${
                   isCompleted 
-                    ? 'bg-green-500 hover:bg-green-600 text-white' 
-                    : ''
+                    ? 'text-green-600 hover:text-green-700' 
+                    : 'text-primary hover:text-primary/80'
                 }`}
               >
                 {isCompleted ? (
                   <>
-                    <CheckCircle2 className="w-4 h-4 mr-2" />
+                    <CheckCircle2 className="w-4 h-4 inline mr-1" />
                     Selesai ✓
                   </>
                 ) : (
                   <>
-                    <Circle className="w-4 h-4 mr-2" />
+                    <Circle className="w-4 h-4 inline mr-1" />
                     Tandai Selesai
                   </>
                 )}
-              </Button>
+              </button>
             </div>
           </Card>
           
