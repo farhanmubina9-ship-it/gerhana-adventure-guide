@@ -6,6 +6,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Brain, CheckCircle, XCircle, Trophy, RefreshCw } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { setQuizScore } from "@/lib/progress";
 
 interface Question {
   id: string;
@@ -106,9 +107,11 @@ const QuizSection = () => {
       setShowResult(false);
     } else {
       setQuizCompleted(true);
+      const finalComputed = score + (selectedAnswer === questions[currentQuestion].correctAnswer ? 20 : 0);
+      setQuizScore(finalComputed);
       toast({
         title: "Quiz Selesai! 🎉",
-        description: `Skor akhir kamu: ${score + (selectedAnswer === questions[currentQuestion].correctAnswer ? 20 : 0)} / 100`,
+        description: `Skor akhir kamu: ${finalComputed} / 100. Progres & sertifikat diperbarui.`,
       });
     }
   };

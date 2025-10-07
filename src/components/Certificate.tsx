@@ -2,20 +2,119 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Award, Download, Share2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { useEffect, useState } from "react";
+import html2canvas from "html2canvas";
+import { getProgress } from "@/lib/progress";
+
+type UserProfile = { name: string; kelas: string } | null;
 
 const Certificate = () => {
-  const handleDownload = () => {
-    toast({
-      title: "Sertifikat Diunduh! 📜",
-      description: "Sertifikat berhasil disimpan ke perangkat kamu",
-    });
+  const [profile, setProfile] = useState<UserProfile>(null);
+  const [progressView, setProgressView] = useState({ percent: 0, materiDone: 0, materiTotal: 4, quizScore: 0 });
+
+  useEffect(() => {
+    const refresh = () => {
+      try {
+        const raw = localStorage.getItem("user_profile");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.name === "string" && typeof parsed.kelas === "string") {
+            setProfile({ name: parsed.name, kelas: parsed.kelas });
+          } else {
+            setProfile(null);
+          }
+        } else {
+          setProfile(null);
+        }
+      } catch { setProfile(null); }
+
+      try {
+        const p = getProgress();
+        const materiIds = ["1", "2", "3", "5"]; // selaras dengan halaman Materi
+        const materiDone = materiIds.filter((id) => p.completedModules.includes(id)).length;
+        const prayerDone = p.prayerDone ? 1 : 0; // modul 4
+        const quizDone = p.quizScore >= 60 ? 1 : 0; // modul 6
+        const totalAll = 6;
+        const completedAll = materiDone + prayerDone + quizDone;
+        const percent = Math.round((completedAll / totalAll) * 100);
+        setProgressView({ percent, materiDone, materiTotal: materiIds.length, quizScore: p.quizScore });
+      } catch {}
+    };
+
+    refresh();
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "user_profile" || e.key === "gerhana_progress_v1") refresh();
+    };
+    const onFocus = () => refresh();
+    const onVisibility = () => { if (document.visibilityState === 'visible') refresh(); };
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+  const withCaptureMode = async <T,>(fn: () => Promise<T>) => {
+    const section = document.getElementById("certificate-capture");
+    if (section) {
+      section.classList.add("capture-mode", "a4");
+      // lock inline size to ensure exact A4 pixels
+      const prevStyle = { width: section.style.width, minHeight: section.style.minHeight };
+      section.style.width = "794px";
+      section.style.minHeight = "1123px";
+      await new Promise((r) => setTimeout(r, 0));
+      try {
+        return await fn();
+      } finally {
+        section.classList.remove("capture-mode", "a4");
+        section.style.width = prevStyle.width;
+        section.style.minHeight = prevStyle.minHeight;
+      }
+    }
+    return await fn();
   };
 
-  const handleShare = () => {
-    toast({
-      title: "Bagikan Pencapaian! 🎉",
-      description: "Tunjukkan pencapaianmu kepada teman dan keluarga",
-    });
+  const handleDownload = async () => {
+    try {
+      const section = document.getElementById("certificate-capture");
+      if (!html2canvas || !section) throw new Error("Capture unavailable");
+      const canvas = await withCaptureMode(() => html2canvas(section, { scale: 2, useCORS: true, backgroundColor: null }));
+      const dataUrl = canvas.toDataURL("image/png");
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = `sertifikat-${profile?.name || 'siswa'}.png`;
+      link.click();
+      toast({ title: "Sertifikat Diunduh! 📜", description: "Tersimpan sebagai gambar PNG" });
+    } catch (e) {
+      toast({ title: "Gagal mengunduh", description: "Silakan coba lagi.", variant: "destructive" });
+    }
+  };
+
+  const handleShare = async () => {
+    try {
+      const section = document.getElementById("certificate-capture");
+      if (!html2canvas || !section) throw new Error("Capture unavailable");
+      const canvas = await withCaptureMode(() => html2canvas(section, { scale: 2, useCORS: true, backgroundColor: null }));
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob((b) => resolve(b), "image/png"));
+      if (!blob) throw new Error("Blob failed");
+
+      if (navigator.canShare && navigator.canShare({ files: [new File([blob], "sertifikat.png", { type: "image/png" })] })) {
+        const file = new File([blob], `sertifikat-${profile?.name || 'siswa'}.png`, { type: "image/png" });
+        await (navigator as any).share({ files: [file], title: "Sertifikat", text: "Lihat sertifikat saya!" });
+      } else {
+        // Fallback: download on desktop where share is unavailable
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `sertifikat-${profile?.name || 'siswa'}.png`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      }
+      toast({ title: "Dibagikan! 🎉", description: "Sertifikat berhasil dibagikan." });
+    } catch (e) {
+      toast({ title: "Gagal membagikan", description: "Coba lagi di HP (HTTPS) atau gunakan Unduh.", variant: "destructive" });
+    }
   };
 
   return (
@@ -33,7 +132,7 @@ const Certificate = () => {
           </p>
         </div>
 
-        <Card className="relative overflow-hidden shadow-2xl border-4 border-primary/30 bg-gradient-to-br from-background via-primary/5 to-secondary/5">
+        <Card id="certificate-capture" className="relative overflow-hidden shadow-2xl border-4 border-primary/30 bg-gradient-to-br from-background via-primary/5 to-secondary/5 mx-auto print-safe-bg">
           {/* Decorative Elements */}
           <div className="absolute top-0 left-0 w-32 h-32 bg-gradient-to-br from-primary/20 to-transparent rounded-br-full" />
           <div className="absolute bottom-0 right-0 w-32 h-32 bg-gradient-to-tl from-secondary/20 to-transparent rounded-tl-full" />
@@ -61,31 +160,39 @@ const Certificate = () => {
 
             {/* Student Name Placeholder */}
             <div className="mb-8 p-4 border-b-2 border-primary/30">
-              <p className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                [Nama Siswa]
+              <p className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent gradient-text">
+                {profile?.name || "[Nama Siswa]"}
               </p>
             </div>
+
+            {profile?.kelas && (
+              <p className="text-base text-muted-foreground mb-6">Kelas {profile.kelas}</p>
+            )}
 
             <p className="text-lg text-muted-foreground mb-4 max-w-2xl mx-auto leading-relaxed">
               Telah berhasil menyelesaikan program pembelajaran
             </p>
 
-            <h4 className="text-2xl font-bold text-foreground mb-8">
-              "Salat Gerhana - PAI Adventure Kelas 8"
+            <h4 className="text-2xl font-bold text-foreground">
+              Salat Gerhana
             </h4>
+            <div className="mt-1 text-sm font-semibold tracking-wide text-muted-foreground uppercase">
+              PAI ADVENTURE KLS 8
+            </div>
+            <div className="mt-6" />
 
             {/* Achievement Stats */}
-            <div className="grid grid-cols-3 gap-4 mb-8 max-w-xl mx-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-8 max-w-xl mx-auto w-full px-2">
               <div className="p-4 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20">
-                <div className="text-3xl font-bold text-primary mb-1">100%</div>
+                <div className="text-2xl sm:text-3xl font-bold text-primary mb-1">{progressView.percent}%</div>
                 <div className="text-xs text-muted-foreground">Penyelesaian</div>
               </div>
               <div className="p-4 rounded-xl bg-gradient-to-br from-secondary/10 to-secondary/5 border border-secondary/20">
-                <div className="text-3xl font-bold text-secondary mb-1">6/6</div>
+                <div className="text-2xl sm:text-3xl font-bold text-secondary mb-1">{progressView.materiDone}/{progressView.materiTotal}</div>
                 <div className="text-xs text-muted-foreground">Modul</div>
               </div>
               <div className="p-4 rounded-xl bg-gradient-to-br from-accent/10 to-accent/5 border border-accent/20">
-                <div className="text-3xl font-bold text-accent mb-1">100</div>
+                <div className="text-2xl sm:text-3xl font-bold text-accent mb-1">{progressView.quizScore}</div>
                 <div className="text-xs text-muted-foreground">Nilai Quiz</div>
               </div>
             </div>
@@ -107,8 +214,8 @@ const Certificate = () => {
               </div>
             </div>
 
-            {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center pt-8 border-t-2 border-border">
+            {/* Action Buttons (hidden during capture) */}
+            <div className="no-capture flex flex-col sm:flex-row gap-4 justify-center pt-8 border-t-2 border-border">
               <Button
                 size="lg"
                 onClick={handleDownload}

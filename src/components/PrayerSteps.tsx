@@ -1,5 +1,9 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { CheckCircle2, Circle } from "lucide-react";
+import { useState, useEffect } from "react";
+import { getProgress, setPrayerDone } from "@/lib/progress";
 import prayerImage from "@/assets/prayer-illustration.jpg";
 
 const steps = [
@@ -42,6 +46,21 @@ const steps = [
 ];
 
 const PrayerSteps = () => {
+  const [isCompleted, setIsCompleted] = useState(false);
+
+  useEffect(() => {
+    const progress = getProgress();
+    setIsCompleted(progress.prayerDone);
+  }, []);
+
+  const handleToggleComplete = () => {
+    const newState = !isCompleted;
+    setPrayerDone(newState);
+    setIsCompleted(newState);
+    // Trigger storage event untuk update komponen lain
+    window.dispatchEvent(new Event('storage'));
+  };
+
   return (
     <section className="py-20 px-4 bg-gradient-to-b from-muted/30 via-background to-muted/30">
       <div className="container mx-auto">
@@ -105,6 +124,8 @@ const PrayerSteps = () => {
               masing-masing rakaat memiliki 2 rukuk dan 2 sujud. Bacaan dipanjangkan sebagai bentuk taqarrub kepada Allah SWT.
             </p>
           </Card>
+          
+
         </div>
       </div>
     </section>
