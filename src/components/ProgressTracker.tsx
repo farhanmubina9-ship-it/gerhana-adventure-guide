@@ -33,17 +33,31 @@ const ProgressTracker = () => {
   ]);
 
   useEffect(() => {
-    const progress = getProgress();
-    setModules((prev) =>
-      prev.map((m) => ({
-        ...m,
-        // Map: 1,2,3,5 dari Materi; 4 dari Tata Cara; 6 dari Quiz
-        completed:
-          m.id === "6"
-            ? progress.quizScore >= 60
-            : progress.completedModules.includes(m.id),
-      })),
-    );
+    const updateProgress = () => {
+      const progress = getProgress();
+      setModules((prev) =>
+        prev.map((m) => ({
+          ...m,
+          // Map: 1,2,3,5 dari Materi; 4 dari Tata Cara; 6 dari Quiz
+          completed:
+            m.id === "4"
+              ? progress.prayerDone
+              : m.id === "6"
+              ? progress.quizScore >= 60
+              : progress.completedModules.includes(m.id),
+        })),
+      );
+    };
+
+    updateProgress();
+    
+    // Listen untuk perubahan dari komponen lain
+    const handleStorageChange = () => updateProgress();
+    window.addEventListener('storage', handleStorageChange);
+    
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
   }, []);
 
   const completedCount = modules.filter(m => m.completed).length;
@@ -177,6 +191,10 @@ const ProgressTracker = () => {
                   <AlertDialogAction
                     onClick={() => {
                       resetProgress();
+                      // Reset quiz completion status
+                      localStorage.removeItem('quiz_completed');
+                      // Trigger storage event untuk update komponen lain
+                      window.dispatchEvent(new Event('storage'));
                       const prog = getProgress();
                       setModules((prev) => prev.map((m) => ({ ...m, completed: m.id === "6" ? prog.quizScore >= 60 : false })));
                     }}

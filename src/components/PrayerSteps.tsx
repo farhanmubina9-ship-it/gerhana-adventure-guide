@@ -124,30 +124,10 @@ const PrayerSteps = () => {
                 💡
               </div>
               <h4 className="font-bold text-accent mb-3">Catatan Penting</h4>
-              <p className="text-foreground leading-relaxed mb-4">
+              <p className="text-foreground leading-relaxed">
                 Salat Gerhana dilakukan dengan 2 rakaat, masing-masing rakaat memiliki 2 rukuk dan 2 sujud. 
                 Bacaan dipanjangkan sebagai bentuk taqarrub kepada Allah SWT.
               </p>
-              <button 
-                onClick={handleToggleComplete}
-                className={`text-sm font-medium transition-colors ${
-                  isCompleted 
-                    ? 'text-green-600 hover:text-green-700' 
-                    : 'text-primary hover:text-primary/80'
-                }`}
-              >
-                {isCompleted ? (
-                  <>
-                    <CheckCircle2 className="w-4 h-4 inline mr-1" />
-                    Selesai ✓
-                  </>
-                ) : (
-                  <>
-                    <Circle className="w-4 h-4 inline mr-1" />
-                    Tandai Selesai
-                  </>
-                )}
-              </button>
             </div>
           </Card>
           

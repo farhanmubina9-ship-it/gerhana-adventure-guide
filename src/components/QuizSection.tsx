@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -75,7 +75,38 @@ const QuizSection = () => {
   const [showResult, setShowResult] = useState(false);
   const [score, setScore] = useState(0);
   const [answers, setAnswers] = useState<(number | null)[]>(Array(questions.length).fill(null));
-  const [quizCompleted, setQuizCompleted] = useState(false);
+  const [quizCompleted, setQuizCompleted] = useState(true);
+
+  useEffect(() => {
+    // Check if quiz was already completed
+    const savedState = localStorage.getItem('quiz_completed');
+    if (savedState === 'true') {
+      setQuizCompleted(true);
+    } else {
+      setQuizCompleted(false);
+    }
+    
+    // Listen untuk reset dari ProgressTracker
+    const handleStorageChange = () => {
+      const quizCompletedStatus = localStorage.getItem('quiz_completed');
+      
+      // Jika quiz_completed dihapus dari localStorage, reset quiz
+      if (!quizCompletedStatus) {
+        setCurrentQuestion(0);
+        setSelectedAnswer(null);
+        setShowResult(false);
+        setScore(0);
+        setAnswers(Array(questions.length).fill(null));
+        setQuizCompleted(false);
+      }
+    };
+    
+    window.addEventListener('storage', handleStorageChange);
+    
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
 
   const handleAnswerSelect = (answerIndex: number) => {
     setSelectedAnswer(answerIndex);
@@ -89,7 +120,8 @@ const QuizSection = () => {
       toast({
         title: "Pilih Jawaban",
         description: "Silakan pilih jawaban terlebih dahulu",
-        variant: "destructive"
+        variant: "destructive",
+        duration: 3000,
       });
       return;
     }
@@ -106,27 +138,47 @@ const QuizSection = () => {
       setSelectedAnswer(answers[currentQuestion + 1]);
       setShowResult(false);
     } else {
+      // Skor sudah dihitung di handleNext, jadi langsung gunakan score yang ada
       setQuizCompleted(true);
-      const finalComputed = score + (selectedAnswer === questions[currentQuestion].correctAnswer ? 20 : 0);
-      setQuizScore(finalComputed);
+      localStorage.setItem('quiz_completed', 'true');
+      setQuizScore(score);
+      // Trigger storage event untuk update komponen lain
+      window.dispatchEvent(new Event('storage'));
       toast({
         title: "Quiz Selesai! 🎉",
-        description: `Skor akhir kamu: ${finalComputed} / 100. Progres & sertifikat diperbarui.`,
+        description: `Skor akhir kamu: ${score} / 100. Progres & sertifikat diperbarui.`,
+        duration: 4000,
       });
     }
   };
 
   const handleRestart = () => {
+    // Reset quiz state
     setCurrentQuestion(0);
     setSelectedAnswer(null);
     setShowResult(false);
     setScore(0);
     setAnswers(Array(questions.length).fill(null));
     setQuizCompleted(false);
+    
+    // Reset quiz completion status
+    localStorage.removeItem('quiz_completed');
+    
+    // Reset quiz score in progress (same as ProgressTracker reset)
+    const currentProgress = JSON.parse(localStorage.getItem('gerhana_progress_v1') || '{}');
+    const resetProgress = {
+      ...currentProgress,
+      quizScore: 0
+    };
+    localStorage.setItem('gerhana_progress_v1', JSON.stringify(resetProgress));
+    
+    // Trigger storage event untuk update komponen lain
+    window.dispatchEvent(new Event('storage'));
   };
 
   if (quizCompleted) {
-    const finalScore = score;
+    const progress = JSON.parse(localStorage.getItem('gerhana_progress_v1') || '{}');
+    const finalScore = progress.quizScore || 0;
     return (
       <section className="py-20 px-4 bg-gradient-to-b from-background via-secondary/5 to-background">
         <div className="container mx-auto max-w-2xl">

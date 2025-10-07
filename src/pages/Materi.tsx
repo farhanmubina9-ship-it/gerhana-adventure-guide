@@ -68,6 +68,7 @@ export default function Materi() {
       description: wasCompleted
         ? "Progres diperbarui. Sertifikat menyesuaikan."
         : "Progres & sertifikat diperbarui. Lanjutkan ke modul berikutnya.",
+      duration: 1000,
     });
   };
 

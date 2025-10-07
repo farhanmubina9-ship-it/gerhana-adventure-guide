@@ -1,9 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { CheckCircle2, Circle } from "lucide-react";
 import { LucideIcon } from "lucide-react";
-import { useState, useEffect } from "react";
-import { getProgress, toggleModule } from "@/lib/progress";
 
 interface LearningCardProps {
   title: string;
@@ -11,23 +7,9 @@ interface LearningCardProps {
   icon: LucideIcon;
   content: string[];
   gradient?: string;
-  moduleId: string;
 }
 
-const LearningCard = ({ title, description, icon: Icon, content, gradient = "from-primary/10 to-secondary/10", moduleId }: LearningCardProps) => {
-  const [isCompleted, setIsCompleted] = useState(false);
-
-  useEffect(() => {
-    const progress = getProgress();
-    setIsCompleted(progress.completedModules.includes(moduleId));
-  }, [moduleId]);
-
-  const handleToggleComplete = () => {
-    toggleModule(moduleId);
-    setIsCompleted(!isCompleted);
-    // Trigger storage event untuk update komponen lain
-    window.dispatchEvent(new Event('storage'));
-  };
+const LearningCard = ({ title, description, icon: Icon, content, gradient = "from-primary/10 to-secondary/10" }: LearningCardProps) => {
 
   return (
     <Card className="group hover:shadow-xl transition-all duration-300 border-2 hover:border-primary/30 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm overflow-hidden">
@@ -57,8 +39,6 @@ const LearningCard = ({ title, description, icon: Icon, content, gradient = "fro
             </div>
           </div>
         ))}
-        
-
       </CardContent>
     </Card>
   );
