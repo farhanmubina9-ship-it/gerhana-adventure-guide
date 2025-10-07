@@ -58,29 +58,7 @@ const LearningCard = ({ title, description, icon: Icon, content, gradient = "fro
           </div>
         ))}
         
-        <div className="pt-4 border-t border-border/50">
-          <Button 
-            onClick={handleToggleComplete}
-            variant={isCompleted ? "default" : "outline"}
-            className={`w-full transition-all duration-300 ${
-              isCompleted 
-                ? 'bg-green-500 hover:bg-green-600 text-white' 
-                : ''
-            }`}
-          >
-            {isCompleted ? (
-              <>
-                <CheckCircle2 className="w-4 h-4 mr-2" />
-                Selesai ✓
-              </>
-            ) : (
-              <>
-                <Circle className="w-4 h-4 mr-2" />
-                Tandai Selesai
-              </>
-            )}
-          </Button>
-        </div>
+
       </CardContent>
     </Card>
   );
