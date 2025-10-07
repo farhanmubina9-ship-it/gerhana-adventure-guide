@@ -1,25 +1,24 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Award, Download, Share2, Edit, Upload, X, Pen } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Award, Download, Share2, Edit3, Trash2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import html2canvas from "html2canvas";
 import { getProgress } from "@/lib/progress";
 
 type UserProfile = { name: string; kelas: string } | null;
-type TeacherProfile = { name: string } | null;
 
 const Certificate = () => {
   const [profile, setProfile] = useState<UserProfile>(null);
-  const [teacher, setTeacher] = useState<TeacherProfile>(null);
-  const [isEditingTeacher, setIsEditingTeacher] = useState(false);
-  const [teacherName, setTeacherName] = useState('');
-  const [signature, setSignature] = useState<string | null>(null);
-  const [isEditingSignature, setIsEditingSignature] = useState(false);
-  const [isDrawing, setIsDrawing] = useState(false);
-  const [canvasRef, setCanvasRef] = useState<HTMLCanvasElement | null>(null);
   const [progressView, setProgressView] = useState({ percent: 0, materiDone: 0, materiTotal: 4, quizScore: 0 });
+  const [teacherName, setTeacherName] = useState("Pak/Bu Guru");
+  const [signature, setSignature] = useState<string | null>(null);
+  const [isDrawing, setIsDrawing] = useState(false);
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [isEditingSignature, setIsEditingSignature] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const refresh = () => {
@@ -38,60 +37,52 @@ const Certificate = () => {
       } catch { setProfile(null); }
 
       try {
-        const teacherRaw = localStorage.getItem("teacher_profile");
-        if (teacherRaw) {
-          const parsed = JSON.parse(teacherRaw);
-          if (parsed && typeof parsed.name === "string") {
-            setTeacher({ name: parsed.name });
-          } else {
-            setTeacher(null);
-          }
-        } else {
-          setTeacher(null);
-        }
-      } catch { setTeacher(null); }
-
-      try {
-        const signatureData = localStorage.getItem("teacher_signature");
-        if (signatureData) {
-          setSignature(signatureData);
-        } else {
-          setSignature(null);
-        }
-      } catch { setSignature(null); }
-
-      try {
         const p = getProgress();
-        const allModuleIds = ["1", "2", "3", "4", "5", "6"];
-        const completedModules = allModuleIds.filter(id => {
-          if (id === "4") return p.prayerDone;
-          if (id === "6") return p.quizScore >= 60;
-          return p.completedModules.includes(id);
-        }).length;
+        const materiIds = ["1", "2", "3", "5"]; // selaras dengan halaman Materi
+        const materiDone = materiIds.filter((id) => p.completedModules.includes(id)).length;
+        const prayerDone = p.prayerDone ? 1 : 0; // modul 4
+        const quizDone = p.quizScore >= 60 ? 1 : 0; // modul 6
         const totalAll = 6;
-        const percent = Math.round((completedModules / totalAll) * 100);
-        setProgressView({ percent, materiDone: completedModules, materiTotal: totalAll, quizScore: p.quizScore });
+        const completedAll = materiDone + prayerDone + quizDone;
+        const percent = Math.round((completedAll / totalAll) * 100);
+        setProgressView({ percent, materiDone: completedAll, materiTotal: totalAll, quizScore: p.quizScore });
       } catch {}
     };
 
     refresh();
+    
+    // Load saved teacher data
+    const savedTeacher = localStorage.getItem('teacher_name');
+    const savedSignature = localStorage.getItem('teacher_signature');
+    if (savedTeacher) setTeacherName(savedTeacher);
+    if (savedSignature) setSignature(savedSignature);
+    
     const onStorage = (e: StorageEvent) => {
-      if (e.key === "user_profile" || e.key === "teacher_profile" || e.key === "teacher_signature" || e.key === "gerhana_progress_v1") refresh();
+      if (e.key === "user_profile" || e.key === "gerhana_progress_v1") refresh();
     };
-    const onCustomStorage = () => refresh();
     const onFocus = () => refresh();
     const onVisibility = () => { if (document.visibilityState === 'visible') refresh(); };
     window.addEventListener('storage', onStorage);
-    window.addEventListener('storage', onCustomStorage);
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       window.removeEventListener('storage', onStorage);
-      window.removeEventListener('storage', onCustomStorage);
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
+
+  // Save teacher name to localStorage when changed
+  useEffect(() => {
+    localStorage.setItem('teacher_name', teacherName);
+  }, [teacherName]);
+
+  // Save signature to localStorage when changed
+  useEffect(() => {
+    if (signature) {
+      localStorage.setItem('teacher_signature', signature);
+    }
+  }, [signature]);
   const withCaptureMode = async <T,>(fn: () => Promise<T>) => {
     const section = document.getElementById("certificate-capture");
     if (section) {
@@ -150,6 +141,68 @@ const Certificate = () => {
       toast({ title: "Dibagikan! 🎉", description: "Sertifikat berhasil dibagikan." });
     } catch (e) {
       toast({ title: "Gagal membagikan", description: "Coba lagi di HP (HTTPS) atau gunakan Unduh.", variant: "destructive" });
+    }
+  };
+
+  const getEventPos = (e: React.MouseEvent | React.TouchEvent) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return { x: 0, y: 0 };
+    const rect = canvas.getBoundingClientRect();
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+    return {
+      x: clientX - rect.left,
+      y: clientY - rect.top
+    };
+  };
+
+  const startDrawing = (e: React.MouseEvent | React.TouchEvent) => {
+    e.preventDefault();
+    setIsDrawing(true);
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (ctx) {
+      const pos = getEventPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    }
+  };
+
+  const draw = (e: React.MouseEvent | React.TouchEvent) => {
+    e.preventDefault();
+    if (!isDrawing) return;
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (ctx) {
+      const pos = getEventPos(e);
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#000';
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+  };
+
+  const stopDrawing = () => {
+    setIsDrawing(false);
+  };
+
+  const clearSignature = () => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (ctx && canvas) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    setSignature(null);
+  };
+
+  const saveSignature = () => {
+    const canvas = canvasRef.current;
+    if (canvas) {
+      const dataURL = canvas.toDataURL('image/png');
+      setSignature(dataURL);
+      setIsEditingSignature(false);
+      toast({ title: "TTD Disimpan!", description: "Tanda tangan berhasil disimpan", duration: 2000 });
     }
   };
 
@@ -246,13 +299,11 @@ const Certificate = () => {
               <div className="text-right">
                 <p className="text-muted-foreground mb-2">Instruktur PAI</p>
                 {signature ? (
-                  <div className="w-32 h-12 mb-1 flex items-center justify-center">
-                    <img src={signature} alt="Tanda Tangan" className="max-w-full max-h-full object-contain" />
-                  </div>
+                  <img src={signature} alt="Tanda Tangan" className="h-12 w-32 object-contain mb-1" />
                 ) : (
                   <div className="h-12 border-b-2 border-foreground/30 w-32 mb-1" />
                 )}
-                <p className="font-semibold text-foreground">{teacher?.name || "[Nama Guru]"}</p>
+                <p className="font-semibold text-foreground">{teacherName}</p>
               </div>
             </div>
 
@@ -279,236 +330,76 @@ const Certificate = () => {
           </div>
         </Card>
 
-        {/* Teacher Settings */}
+        {/* Teacher Edit Section */}
         <div className="mt-8">
-          <Card className="p-6 bg-gradient-to-r from-primary/10 to-primary/5 border-2 border-primary/30">
-            <h3 className="text-lg font-semibold text-foreground mb-6 text-center">Pengaturan Guru PAI</h3>
-            
-            <div className="grid md:grid-cols-2 gap-6">
-              {/* Nama Guru */}
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <h4 className="font-medium text-foreground">Nama Guru</h4>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setIsEditingTeacher(!isEditingTeacher);
-                      setTeacherName(teacher?.name || '');
-                    }}
-                  >
-                    <Edit className="w-4 h-4 mr-1" />
-                    {isEditingTeacher ? 'Batal' : 'Edit'}
-                  </Button>
-                </div>
-                
-                {isEditingTeacher ? (
-                  <div className="space-y-2">
-                    <Input
-                      value={teacherName}
-                      onChange={(e) => setTeacherName(e.target.value)}
-                      placeholder="Masukkan nama guru..."
-                    />
-                    <Button
-                      size="sm"
-                      className="w-full"
-                      onClick={() => {
-                        if (teacherName.trim()) {
-                          localStorage.setItem('teacher_profile', JSON.stringify({ name: teacherName.trim() }));
-                          setTeacher({ name: teacherName.trim() });
-                        } else {
-                          localStorage.removeItem('teacher_profile');
-                          setTeacher(null);
-                        }
-                        setIsEditingTeacher(false);
-                        toast({ title: "Nama guru diperbarui!", description: "Sertifikat akan menampilkan nama baru.", duration: 2000 });
-                      }}
-                    >
-                      Simpan
-                    </Button>
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    <strong>Saat ini:</strong> {teacher?.name || '[Nama Guru]'}
-                  </p>
-                )}
-              </div>
-
-              {/* Tanda Tangan */}
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <h4 className="font-medium text-foreground">Tanda Tangan</h4>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setIsEditingSignature(!isEditingSignature)}
-                  >
-                    <Edit className="w-4 h-4 mr-1" />
-                    {isEditingSignature ? 'Batal' : 'Edit'}
-                  </Button>
-                </div>
-                
-                {isEditingSignature ? (
-                  <div className="space-y-3">
-                    {/* Canvas untuk coret */}
-                    <div className="border-2 border-dashed border-gray-300 rounded p-2">
-                      <canvas
-                        ref={setCanvasRef}
-                        width={200}
-                        height={80}
-                        className="border rounded cursor-crosshair bg-white w-full"
-                        onMouseDown={(e) => {
-                          setIsDrawing(true);
-                          const canvas = e.currentTarget;
-                          const ctx = canvas.getContext('2d');
-                          if (ctx) {
-                            const rect = canvas.getBoundingClientRect();
-                            const x = (e.clientX - rect.left) * (canvas.width / rect.width);
-                            const y = (e.clientY - rect.top) * (canvas.height / rect.height);
-                            ctx.beginPath();
-                            ctx.moveTo(x, y);
-                          }
-                        }}
-                        onMouseMove={(e) => {
-                          if (!isDrawing) return;
-                          const canvas = e.currentTarget;
-                          const ctx = canvas.getContext('2d');
-                          if (ctx) {
-                            const rect = canvas.getBoundingClientRect();
-                            const x = (e.clientX - rect.left) * (canvas.width / rect.width);
-                            const y = (e.clientY - rect.top) * (canvas.height / rect.height);
-                            ctx.lineWidth = 2;
-                            ctx.lineCap = 'round';
-                            ctx.strokeStyle = '#000';
-                            ctx.lineTo(x, y);
-                            ctx.stroke();
-                          }
-                        }}
-                        onMouseUp={() => setIsDrawing(false)}
-                        onMouseLeave={() => setIsDrawing(false)}
-                        onTouchStart={(e) => {
-                          e.preventDefault();
-                          setIsDrawing(true);
-                          const canvas = e.currentTarget;
-                          const ctx = canvas.getContext('2d');
-                          if (ctx && e.touches[0]) {
-                            const rect = canvas.getBoundingClientRect();
-                            const x = (e.touches[0].clientX - rect.left) * (canvas.width / rect.width);
-                            const y = (e.touches[0].clientY - rect.top) * (canvas.height / rect.height);
-                            ctx.beginPath();
-                            ctx.moveTo(x, y);
-                          }
-                        }}
-                        onTouchMove={(e) => {
-                          e.preventDefault();
-                          if (!isDrawing) return;
-                          const canvas = e.currentTarget;
-                          const ctx = canvas.getContext('2d');
-                          if (ctx && e.touches[0]) {
-                            const rect = canvas.getBoundingClientRect();
-                            const x = (e.touches[0].clientX - rect.left) * (canvas.width / rect.width);
-                            const y = (e.touches[0].clientY - rect.top) * (canvas.height / rect.height);
-                            ctx.lineWidth = 2;
-                            ctx.lineCap = 'round';
-                            ctx.strokeStyle = '#000';
-                            ctx.lineTo(x, y);
-                            ctx.stroke();
-                          }
-                        }}
-                        onTouchEnd={() => setIsDrawing(false)}
-                      />
-                      <p className="text-xs text-muted-foreground mt-1 text-center">
-                        <Pen className="w-3 h-3 inline mr-1" />
-                        Coret di atas untuk membuat tanda tangan
-                      </p>
-                    </div>
-                    
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        className="flex-1"
-                        onClick={() => {
-                          if (canvasRef) {
-                            const dataURL = canvasRef.toDataURL();
-                            localStorage.setItem('teacher_signature', dataURL);
-                            setSignature(dataURL);
-                            setIsEditingSignature(false);
-                            toast({ title: "Tanda tangan disimpan!", description: "TTD coret berhasil dibuat.", duration: 2000 });
-                          }
-                        }}
-                      >
-                        Simpan TTD
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          if (canvasRef) {
-                            const ctx = canvasRef.getContext('2d');
-                            if (ctx) {
-                              ctx.clearRect(0, 0, canvasRef.width, canvasRef.height);
-                            }
-                          }
-                        }}
-                      >
-                        Hapus
-                      </Button>
-                    </div>
-                    
-                    <div className="border-t pt-2">
-                      <p className="text-xs text-muted-foreground mb-2">Atau upload file:</p>
-                      <Input
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) {
-                            const reader = new FileReader();
-                            reader.onload = (event) => {
-                              const result = event.target?.result as string;
-                              localStorage.setItem('teacher_signature', result);
-                              setSignature(result);
-                              setIsEditingSignature(false);
-                              toast({ title: "Tanda tangan diperbarui!", description: "TTD file berhasil diupload.", duration: 2000 });
-                            };
-                            reader.readAsDataURL(file);
-                          }
-                        }}
-                        className="text-xs"
-                      />
-                    </div>
-                    
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full"
-                      onClick={() => {
-                        localStorage.removeItem('teacher_signature');
-                        setSignature(null);
-                        setIsEditingSignature(false);
-                        toast({ title: "Tanda tangan dihapus!", description: "Kembali ke garis TTD default.", duration: 2000 });
-                      }}
-                    >
-                      <X className="w-4 h-4 mr-1" />
-                      Hapus Semua TTD
-                    </Button>
-                  </div>
-                ) : (
-                  <div>
-                    {signature ? (
-                      <div className="text-center">
-                        <img src={signature} alt="Preview TTD" className="max-w-24 max-h-12 object-contain border rounded mx-auto mb-1" />
-                        <p className="text-xs text-muted-foreground">✓ Tersimpan</p>
-                      </div>
-                    ) : (
-                      <p className="text-sm text-muted-foreground">Belum ada (garis default)</p>
-                    )}
-                  </div>
-                )}
-              </div>
+          <Card className="p-6 bg-gradient-to-r from-primary/10 to-secondary/5 border-2 border-primary/30">
+            <h3 className="text-xl font-bold mb-4 text-center">Pengaturan Guru</h3>
+            <div className="flex justify-center gap-6">
+              <Button onClick={() => setIsEditingName(true)} variant="outline">
+                <Edit3 className="w-4 h-4 mr-2" />
+                Edit Nama Guru
+              </Button>
+              <Button onClick={() => setIsEditingSignature(true)} variant="outline">
+                <Edit3 className="w-4 h-4 mr-2" />
+                Edit Tanda Tangan
+              </Button>
             </div>
           </Card>
         </div>
+
+        {/* Edit Name Modal */}
+        {isEditingName && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+            <Card className="p-6 w-96 mx-4">
+              <h3 className="text-lg font-bold mb-4">Edit Nama Guru</h3>
+              <Input
+                value={teacherName}
+                onChange={(e) => setTeacherName(e.target.value)}
+                placeholder="Masukkan nama guru"
+                className="mb-4"
+              />
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setIsEditingName(false)}>Batal</Button>
+                <Button onClick={() => setIsEditingName(false)}>Simpan</Button>
+              </div>
+            </Card>
+          </div>
+        )}
+
+        {/* Edit Signature Modal */}
+        {isEditingSignature && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+            <Card className="p-6 w-96 mx-4">
+              <h3 className="text-lg font-bold mb-4">Edit Tanda Tangan</h3>
+              <canvas
+                ref={canvasRef}
+                width={300}
+                height={120}
+                className="border-2 border-border rounded-md cursor-crosshair bg-white w-full mb-4"
+                onMouseDown={startDrawing}
+                onMouseMove={draw}
+                onMouseUp={stopDrawing}
+                onMouseLeave={stopDrawing}
+                onTouchStart={startDrawing}
+                onTouchMove={draw}
+                onTouchEnd={stopDrawing}
+              />
+              <div className="flex gap-2 justify-between">
+                <div className="flex gap-2">
+                  <Button size="sm" variant="outline" onClick={clearSignature}>
+                    <Trash2 className="w-4 h-4 mr-1" />
+                    Hapus
+                  </Button>
+                  <Button size="sm" onClick={saveSignature}>
+                    <Edit3 className="w-4 h-4 mr-1" />
+                    Simpan TTD
+                  </Button>
+                </div>
+                <Button variant="outline" onClick={() => setIsEditingSignature(false)}>Tutup</Button>
+              </div>
+            </Card>
+          </div>
+        )}
 
         {/* Info Box */}
         <div className="mt-8">

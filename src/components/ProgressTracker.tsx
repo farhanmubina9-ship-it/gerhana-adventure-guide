@@ -33,30 +33,35 @@ const ProgressTracker = () => {
   ]);
 
   useEffect(() => {
-    const updateProgress = () => {
+    const refresh = () => {
       const progress = getProgress();
       setModules((prev) =>
         prev.map((m) => ({
           ...m,
           // Map: 1,2,3,5 dari Materi; 4 dari Tata Cara; 6 dari Quiz
           completed:
-            m.id === "4"
-              ? progress.prayerDone
-              : m.id === "6"
+            m.id === "6"
               ? progress.quizScore >= 60
+              : m.id === "4"
+              ? progress.prayerDone
               : progress.completedModules.includes(m.id),
         })),
       );
     };
 
-    updateProgress();
-    
-    // Listen untuk perubahan dari komponen lain
-    const handleStorageChange = () => updateProgress();
-    window.addEventListener('storage', handleStorageChange);
-    
+    refresh();
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "gerhana_progress_v1") refresh();
+    };
+    const onFocus = () => refresh();
+    const onVisibility = () => { if (document.visibilityState === 'visible') refresh(); };
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
-      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
 
@@ -191,10 +196,6 @@ const ProgressTracker = () => {
                   <AlertDialogAction
                     onClick={() => {
                       resetProgress();
-                      // Reset quiz completion status
-                      localStorage.removeItem('quiz_completed');
-                      // Trigger storage event untuk update komponen lain
-                      window.dispatchEvent(new Event('storage'));
                       const prog = getProgress();
                       setModules((prev) => prev.map((m) => ({ ...m, completed: m.id === "6" ? prog.quizScore >= 60 : false })));
                     }}

@@ -9,12 +9,10 @@ export default function Prayer() {
   const handleToggle = () => {
     const next = setPrayerDone(!done);
     setDone(next.prayerDone);
-    // Trigger storage event untuk update komponen lain
-    window.dispatchEvent(new Event('storage'));
     toast({
       title: next.prayerDone ? "Tata Cara selesai" : "Ditandai belum selesai",
       description: "Progres & sertifikat diperbarui.",
-      duration: 2000,
+      duration: 3000,
     });
   };
   useEffect(() => {
