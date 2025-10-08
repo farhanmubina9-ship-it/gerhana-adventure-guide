@@ -194,7 +194,7 @@ const Certificate = () => {
       const pos = getEventPos(e);
       ctx.lineWidth = 2;
       ctx.lineCap = 'round';
-      ctx.strokeStyle = '#000';
+      ctx.strokeStyle = document.documentElement.classList.contains('dark') ? '#ffffff' : '#000000';
       ctx.lineTo(pos.x, pos.y);
       ctx.stroke();
     }
