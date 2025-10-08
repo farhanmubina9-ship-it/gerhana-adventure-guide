@@ -267,7 +267,7 @@ const Certificate = () => {
 
             {/* Student Name Placeholder */}
             <div className="mb-8 p-4 border-b-2 border-primary/30">
-              <p className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent gradient-text">
+              <p className="text-3xl font-bold text-primary">
                 {profile?.name || "[Nama Siswa]"}
               </p>
             </div>
