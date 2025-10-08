@@ -318,7 +318,7 @@ const Certificate = () => {
                 <p className="text-muted-foreground mb-2">Instruktur PAI</p>
                 <div className="flex justify-center">
                   {signature ? (
-                    <img src={signature} alt="Tanda Tangan" className="h-12 w-32 object-contain mb-1" />
+                    <img src={signature} alt="Tanda Tangan" className="h-12 w-32 object-contain mb-1 dark:invert" />
                   ) : (
                     <div className="h-12 border-b-2 border-foreground/30 w-32 mb-1" />
                   )}
