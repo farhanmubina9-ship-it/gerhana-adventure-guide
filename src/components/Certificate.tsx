@@ -107,7 +107,14 @@ const Certificate = () => {
     try {
       const section = document.getElementById("certificate-capture");
       if (!html2canvas || !section) throw new Error("Capture unavailable");
-      const canvas = await withCaptureMode(() => html2canvas(section, { scale: 2, useCORS: true, backgroundColor: null }));
+      const canvas = await withCaptureMode(() => html2canvas(section, { 
+        scale: 2, 
+        useCORS: true, 
+        backgroundColor: null,
+        ignoreElements: (element) => {
+          return element.classList.contains('no-capture');
+        }
+      }));
       const dataUrl = canvas.toDataURL("image/png");
       const link = document.createElement("a");
       link.href = dataUrl;
@@ -123,7 +130,14 @@ const Certificate = () => {
     try {
       const section = document.getElementById("certificate-capture");
       if (!html2canvas || !section) throw new Error("Capture unavailable");
-      const canvas = await withCaptureMode(() => html2canvas(section, { scale: 2, useCORS: true, backgroundColor: null }));
+      const canvas = await withCaptureMode(() => html2canvas(section, { 
+        scale: 2, 
+        useCORS: true, 
+        backgroundColor: null,
+        ignoreElements: (element) => {
+          return element.classList.contains('no-capture');
+        }
+      }));
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob((b) => resolve(b), "image/png"));
       if (!blob) throw new Error("Blob failed");
 
