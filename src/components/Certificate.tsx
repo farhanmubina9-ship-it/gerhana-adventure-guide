@@ -172,6 +172,8 @@ const Certificate = () => {
 
   const startDrawing = (e: React.MouseEvent | React.TouchEvent) => {
     e.preventDefault();
+    e.stopPropagation();
+    document.body.style.overflow = 'hidden';
     setIsDrawing(true);
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
@@ -184,6 +186,7 @@ const Certificate = () => {
 
   const draw = (e: React.MouseEvent | React.TouchEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     if (!isDrawing) return;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
@@ -198,6 +201,7 @@ const Certificate = () => {
   };
 
   const stopDrawing = () => {
+    document.body.style.overflow = 'auto';
     setIsDrawing(false);
   };
 
@@ -389,7 +393,7 @@ const Certificate = () => {
                 ref={canvasRef}
                 width={300}
                 height={120}
-                className="border-2 border-border rounded-md cursor-crosshair bg-white w-full mb-4"
+                className="border-2 border-border rounded-md cursor-crosshair bg-white w-full mb-4 touch-none"
                 onMouseDown={startDrawing}
                 onMouseMove={draw}
                 onMouseUp={stopDrawing}
@@ -397,6 +401,7 @@ const Certificate = () => {
                 onTouchStart={startDrawing}
                 onTouchMove={draw}
                 onTouchEnd={stopDrawing}
+                style={{ touchAction: 'none' }}
               />
               <div className="flex gap-2 justify-between">
                 <div className="flex gap-2">
