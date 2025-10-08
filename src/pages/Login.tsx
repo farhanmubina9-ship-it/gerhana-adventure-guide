@@ -22,8 +22,19 @@ export default function Login() {
       setSubmitting(true);
       const profile = { name: name.trim(), kelas: kelas.trim() };
       localStorage.setItem("user_profile", JSON.stringify(profile));
+      
+      // Trigger storage event untuk update komponen lain
+      window.dispatchEvent(new StorageEvent('storage', {
+        key: 'user_profile',
+        newValue: JSON.stringify(profile)
+      }));
+      
       toast({ title: "Berhasil masuk", description: `${profile.name} - Kelas ${profile.kelas}` });
-      navigate("/");
+      
+      // Delay sedikit untuk memastikan semua komponen terupdate
+      setTimeout(() => {
+        navigate("/");
+      }, 100);
     } finally {
       setSubmitting(false);
     }
