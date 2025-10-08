@@ -72,7 +72,7 @@ const ProgressTracker = () => {
   return (
     <section className="py-12 sm:py-16 md:py-20 px-4 bg-gradient-to-b from-background via-primary/5 to-background">
       <div className="container mx-auto max-w-4xl">
-        <Card className="p-6 sm:p-8 shadow-2xl border-2 border-primary/20 bg-gradient-to-br from-card to-card/80 backdrop-blur-sm">
+        <Card className="p-4 sm:p-6 md:p-8 shadow-2xl border-2 border-primary/20 bg-gradient-to-br from-card to-card/80 backdrop-blur-sm">
           <div className="text-center mb-8">
             <div className="inline-block p-4 rounded-2xl bg-gradient-to-br from-accent/20 to-accent/10 mb-4">
               <Trophy className="w-12 h-12 text-accent" />
@@ -111,21 +111,21 @@ const ProgressTracker = () => {
             {modules.map((module, index) => (
               <div
                 key={module.id}
-                className={`flex items-center gap-4 p-4 rounded-xl transition-all duration-300 ${
+                className={`flex items-center gap-3 p-3 sm:gap-4 sm:p-4 rounded-xl transition-all duration-300 ${
                   module.completed
                     ? 'bg-gradient-to-r from-primary/10 to-primary/5 border-2 border-primary/30'
                     : 'bg-muted/30 border-2 border-border hover:border-primary/20'
                 }`}
               >
                 {module.completed ? (
-                  <CheckCircle2 className="w-6 h-6 text-primary flex-shrink-0 animate-in zoom-in duration-300" />
+                  <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6 text-primary flex-shrink-0 animate-in zoom-in duration-300" />
                 ) : (
-                  <Circle className="w-6 h-6 text-muted-foreground flex-shrink-0" />
+                  <Circle className="w-5 h-5 sm:w-6 sm:h-6 text-muted-foreground flex-shrink-0" />
                 )}
                 
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className={`font-semibold ${module.completed ? 'text-foreground' : 'text-muted-foreground'}`}>
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                    <span className={`text-sm sm:text-base font-semibold ${module.completed ? 'text-foreground' : 'text-muted-foreground'}`}>
                       {module.title}
                     </span>
                     {module.completed && (
@@ -138,7 +138,7 @@ const ProgressTracker = () => {
                 </div>
 
                 {module.completed && (
-                  <span className="text-xs font-semibold text-primary bg-primary/10 px-3 py-1 rounded-full">
+                  <span className="text-xs font-semibold text-primary bg-primary/10 px-2 sm:px-3 py-1 rounded-full whitespace-nowrap">
                     Selesai ✓
                   </span>
                 )}
