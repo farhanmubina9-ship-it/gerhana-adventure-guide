@@ -352,14 +352,14 @@ const Certificate = () => {
 
         {/* Teacher Edit Section */}
         <div className="mt-8">
-          <Card className="p-6 bg-gradient-to-r from-primary/10 to-secondary/5 border-2 border-primary/30">
-            <h3 className="text-xl font-bold mb-4 text-center">Pengaturan Guru</h3>
-            <div className="flex justify-center gap-6">
-              <Button onClick={() => setIsEditingName(true)} variant="outline">
+          <Card className="p-4 sm:p-6 bg-gradient-to-r from-primary/10 to-secondary/5 border-2 border-primary/30">
+            <h3 className="text-lg sm:text-xl font-bold mb-4 text-center">Pengaturan Guru</h3>
+            <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-6">
+              <Button onClick={() => setIsEditingName(true)} variant="outline" className="w-full sm:w-auto text-sm">
                 <Edit3 className="w-4 h-4 mr-2" />
                 Edit Nama Guru
               </Button>
-              <Button onClick={() => setIsEditingSignature(true)} variant="outline">
+              <Button onClick={() => setIsEditingSignature(true)} variant="outline" className="w-full sm:w-auto text-sm">
                 <Edit3 className="w-4 h-4 mr-2" />
                 Edit Tanda Tangan
               </Button>
@@ -369,8 +369,8 @@ const Certificate = () => {
 
         {/* Edit Name Modal */}
         {isEditingName && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <Card className="p-6 w-96 mx-4">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <Card className="p-4 sm:p-6 w-full max-w-sm">
               <h3 className="text-lg font-bold mb-4">Edit Nama Guru</h3>
               <Input
                 value={teacherName}
@@ -379,8 +379,8 @@ const Certificate = () => {
                 className="mb-4"
               />
               <div className="flex gap-2 justify-end">
-                <Button variant="outline" onClick={() => setIsEditingName(false)}>Batal</Button>
-                <Button onClick={() => setIsEditingName(false)}>Simpan</Button>
+                <Button variant="outline" onClick={() => setIsEditingName(false)} className="flex-1 sm:flex-none">Batal</Button>
+                <Button onClick={() => setIsEditingName(false)} className="flex-1 sm:flex-none">Simpan</Button>
               </div>
             </Card>
           </div>
@@ -388,12 +388,12 @@ const Certificate = () => {
 
         {/* Edit Signature Modal */}
         {isEditingSignature && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <Card className="p-6 w-96 mx-4">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <Card className="p-4 sm:p-6 w-full max-w-sm sm:max-w-md">
               <h3 className="text-lg font-bold mb-4">Edit Tanda Tangan</h3>
               <canvas
                 ref={canvasRef}
-                width={300}
+                width={280}
                 height={120}
                 className="border-2 border-border rounded-md cursor-crosshair bg-white w-full mb-4 touch-none"
                 onMouseDown={startDrawing}
@@ -405,18 +405,18 @@ const Certificate = () => {
                 onTouchEnd={stopDrawing}
                 style={{ touchAction: 'none' }}
               />
-              <div className="flex gap-2 justify-between">
+              <div className="flex flex-col sm:flex-row gap-2 justify-between">
                 <div className="flex gap-2">
-                  <Button size="sm" variant="outline" onClick={clearSignature}>
+                  <Button size="sm" variant="outline" onClick={clearSignature} className="flex-1 sm:flex-none">
                     <Trash2 className="w-4 h-4 mr-1" />
                     Hapus
                   </Button>
-                  <Button size="sm" onClick={saveSignature}>
+                  <Button size="sm" onClick={saveSignature} className="flex-1 sm:flex-none">
                     <Edit3 className="w-4 h-4 mr-1" />
-                    Simpan TTD
+                    Simpan
                   </Button>
                 </div>
-                <Button variant="outline" onClick={() => setIsEditingSignature(false)}>Tutup</Button>
+                <Button variant="outline" onClick={() => setIsEditingSignature(false)} className="w-full sm:w-auto mt-2 sm:mt-0">Tutup</Button>
               </div>
             </Card>
           </div>
