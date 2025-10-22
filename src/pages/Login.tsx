@@ -10,17 +10,18 @@ export default function Login() {
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [kelas, setKelas] = useState("");
+  const [gender, setGender] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !kelas.trim()) {
-      toast({ title: "Lengkapi data", description: "Nama dan Kelas wajib diisi", variant: "destructive" });
+    if (!name.trim() || !kelas.trim() || !gender) {
+      toast({ title: "Lengkapi data", description: "Nama, Kelas, dan Jenis Kelamin wajib diisi", variant: "destructive" });
       return;
     }
     try {
       setSubmitting(true);
-      const profile = { name: name.trim(), kelas: kelas.trim() };
+      const profile = { name: name.trim(), kelas: kelas.trim(), gender };
       localStorage.setItem("user_profile", JSON.stringify(profile));
       
       // Trigger storage event untuk update komponen lain
@@ -53,6 +54,27 @@ export default function Login() {
             <div className="space-y-2">
               <Label htmlFor="kelas">Kelas</Label>
               <Input id="kelas" placeholder="Misal: 8A" value={kelas} onChange={(e) => setKelas(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label>Jenis Kelamin</Label>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  variant={gender === 'laki-laki' ? 'default' : 'outline'}
+                  onClick={() => setGender('laki-laki')}
+                  className="w-full"
+                >
+                  👨 Laki-laki
+                </Button>
+                <Button
+                  type="button"
+                  variant={gender === 'perempuan' ? 'default' : 'outline'}
+                  onClick={() => setGender('perempuan')}
+                  className="w-full"
+                >
+                  👩 Perempuan
+                </Button>
+              </div>
             </div>
             <Button type="submit" disabled={submitting} className="w-full bg-gradient-to-r from-primary to-secondary">
               {submitting ? "Memproses..." : "Masuk"}

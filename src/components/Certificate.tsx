@@ -18,6 +18,7 @@ const Certificate = () => {
   const [isDrawing, setIsDrawing] = useState(false);
   const [isEditingName, setIsEditingName] = useState(false);
   const [isEditingSignature, setIsEditingSignature] = useState(false);
+  const [isLunar, setIsLunar] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -34,7 +35,10 @@ const Certificate = () => {
         } else {
           setProfile(null);
         }
-      } catch { setProfile(null); }
+      } catch (error) { 
+        console.error('Error loading profile:', error);
+        setProfile(null); 
+      }
 
       try {
         const p = getProgress();
@@ -46,10 +50,20 @@ const Certificate = () => {
         const completedAll = materiDone + prayerDone + quizDone;
         const percent = Math.round((completedAll / totalAll) * 100);
         setProgressView({ percent, materiDone: completedAll, materiTotal: totalAll, quizScore: p.quizScore });
-      } catch {}
+      } catch (error) {
+        console.error('Error loading progress:', error);
+      }
     };
 
     refresh();
+    
+    // Check lunar mode
+    const checkLunarMode = () => {
+      setIsLunar(document.documentElement.classList.contains('theme-lunar'));
+    };
+    checkLunarMode();
+    const observer = new MutationObserver(checkLunarMode);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     
     // Load saved teacher data
     const savedTeacher = localStorage.getItem('teacher_name');
@@ -141,18 +155,36 @@ const Certificate = () => {
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob((b) => resolve(b), "image/png"));
       if (!blob) throw new Error("Blob failed");
 
-      if (navigator.canShare && navigator.canShare({ files: [new File([blob], "sertifikat.png", { type: "image/png" })] })) {
-        const file = new File([blob], `sertifikat-${profile?.name || 'siswa'}.png`, { type: "image/png" });
-        await (navigator as any).share({ files: [file], title: "Sertifikat", text: "Lihat sertifikat saya!" });
+      const file = new File([blob], `sertifikat-${profile?.name || 'siswa'}.png`, { type: "image/png" });
+      const shareText = `🎉 Alhamdulillah! Saya telah menyelesaikan pembelajaran Salat Gerhana dengan nilai ${progressView.quizScore}!\n\n📜 Sertifikat Penyelesaian PAI Adventure Kelas 8\n✅ ${progressView.materiDone}/${progressView.materiTotal} Modul Selesai\n🎯 Pencapaian: ${progressView.percent}%`;
+      
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ 
+          files: [file], 
+          title: "Sertifikat PAI Adventure - Salat Gerhana", 
+          text: shareText
+        });
       } else {
-        // Fallback: download on desktop where share is unavailable
+        // Fallback untuk desktop
+        const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+        
+        // Download sertifikat
         const link = document.createElement("a");
         link.href = URL.createObjectURL(blob);
         link.download = `sertifikat-${profile?.name || 'siswa'}.png`;
         link.click();
+        
+        // Share ke WhatsApp
+        const shareToWA = confirm("Sertifikat telah diunduh!\n\nKlik OK untuk share ke WhatsApp atau Cancel untuk share manual ke Instagram");
+        if (shareToWA) {
+          window.open(whatsappUrl, '_blank');
+        } else {
+          alert("Untuk Instagram:\n1. Buka Instagram\n2. Buat Story/Post baru\n3. Pilih foto sertifikat yang sudah diunduh\n4. Tambahkan caption dan bagikan!");
+        }
+        
         setTimeout(() => URL.revokeObjectURL(link.href), 30000);
       }
-      toast({ title: "Dibagikan! 🎉", description: "Sertifikat berhasil dibagikan." });
+      toast({ title: "Dibagikan! 🎉", description: "Sertifikat berhasil dibagikan ke media sosial." });
     } catch (e) {
       toast({ title: "Gagal membagikan", description: "Coba lagi di HP (HTTPS) atau gunakan Unduh.", variant: "destructive" });
     }
@@ -194,7 +226,7 @@ const Certificate = () => {
       const pos = getEventPos(e);
       ctx.lineWidth = 2;
       ctx.lineCap = 'round';
-      ctx.strokeStyle = document.documentElement.classList.contains('dark') ? '#ffffff' : '#000000';
+      ctx.strokeStyle = '#000000'; // Selalu hitam di canvas putih
       ctx.lineTo(pos.x, pos.y);
       ctx.stroke();
     }
@@ -318,9 +350,16 @@ const Certificate = () => {
                 <p className="text-muted-foreground mb-2">Instruktur PAI</p>
                 <div className="flex justify-center">
                   {signature ? (
-                    <img src={signature} alt="Tanda Tangan" className="h-12 w-32 object-contain mb-1 dark:invert" />
+                    <img 
+                      src={signature} 
+                      alt="Tanda Tangan" 
+                      className="h-16 w-40 object-contain mb-1" 
+                      style={{
+                        filter: isLunar ? 'brightness(0) invert(1) contrast(2.5)' : 'contrast(2.5)'
+                      }}
+                    />
                   ) : (
-                    <div className="h-12 border-b-2 border-foreground/30 w-32 mb-1" />
+                    <div className="h-16 border-b-2 border-foreground/30 w-40 mb-1" />
                   )}
                 </div>
                 <p className="font-semibold text-foreground">{teacherName}</p>
@@ -328,23 +367,14 @@ const Certificate = () => {
             </div>
 
             {/* Action Buttons (hidden during capture) */}
-            <div className="no-capture flex flex-col sm:flex-row gap-4 justify-center pt-8 border-t-2 border-border">
+            <div className="no-capture flex justify-center pt-8 border-t-2 border-border">
               <Button
                 size="lg"
                 onClick={handleDownload}
-                className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 gap-2 shadow-lg"
+                className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 gap-2 shadow-lg hover:scale-105 active:scale-95 transition-all duration-300"
               >
                 <Download className="w-5 h-5" />
                 Unduh Sertifikat
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                onClick={handleShare}
-                className="border-2 border-primary/30 hover:border-primary hover:bg-primary/5 gap-2"
-              >
-                <Share2 className="w-5 h-5" />
-                Bagikan
               </Button>
             </div>
           </div>
@@ -355,11 +385,11 @@ const Certificate = () => {
           <Card className="p-4 sm:p-6 bg-gradient-to-r from-primary/10 to-secondary/5 border-2 border-primary/30">
             <h3 className="text-lg sm:text-xl font-bold mb-4 text-center">Pengaturan Guru</h3>
             <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-6">
-              <Button onClick={() => setIsEditingName(true)} variant="outline" className="w-full sm:w-auto text-sm">
+              <Button onClick={() => setIsEditingName(true)} variant="outline" className="w-full sm:w-auto text-sm hover:scale-105 active:scale-95 transition-all duration-300">
                 <Edit3 className="w-4 h-4 mr-2" />
                 Edit Nama Guru
               </Button>
-              <Button onClick={() => setIsEditingSignature(true)} variant="outline" className="w-full sm:w-auto text-sm">
+              <Button onClick={() => setIsEditingSignature(true)} variant="outline" className="w-full sm:w-auto text-sm hover:scale-105 active:scale-95 transition-all duration-300">
                 <Edit3 className="w-4 h-4 mr-2" />
                 Edit Tanda Tangan
               </Button>
@@ -425,9 +455,15 @@ const Certificate = () => {
         {/* Info Box */}
         <div className="mt-8">
           <Card className="p-6 bg-gradient-to-r from-accent/10 to-accent/5 border-2 border-accent/30">
-            <p className="text-center text-foreground">
-              <strong className="text-accent">💡 Catatan:</strong> Sertifikat akan terbuka setelah kamu menyelesaikan semua modul pembelajaran dan mendapat nilai minimal 80 pada quiz akhir.
-            </p>
+            <div className="text-center">
+              <div className="text-accent text-2xl mb-2">
+                💡
+              </div>
+              <h4 className="font-bold text-accent mb-3">Catatan Penting</h4>
+              <p className="text-foreground leading-relaxed">
+                Sertifikat akan terbuka setelah kamu menyelesaikan semua modul pembelajaran dan mendapat nilai minimal 80 pada quiz akhir.
+              </p>
+            </div>
           </Card>
         </div>
       </div>

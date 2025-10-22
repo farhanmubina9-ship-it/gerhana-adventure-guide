@@ -1,0 +1,42 @@
+import { Suspense, memo } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { Box } from '@react-three/drei';
+
+interface RobloxCharacterProps {
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+}
+
+const RobloxCharacter = memo(function RobloxCharacter({ position = [0, 0, 0], rotation = [0, 0, 0] }: RobloxCharacterProps) {
+  return (
+    <group position={position} rotation={rotation}>
+      <Box args={[0.5, 1, 0.5]}>
+        <meshBasicMaterial color="#f0f0f0" />
+      </Box>
+    </group>
+  );
+});
+
+export default function Scene1Demo() {
+  return (
+    <div className="w-full h-screen flex items-center justify-center">
+      <Suspense fallback={<div>Loading...</div>}>
+        <Canvas
+          frameloop="demand"
+          dpr={0.6}
+          style={{ width: "200px", height: "200px" }}
+          gl={{ 
+            powerPreference: "low-power",
+            depth: false,
+            stencil: false,
+            alpha: false,
+            antialias: false
+          }}
+        >
+          <color attach="background" args={["#87CEEB"]} />
+          <RobloxCharacter />
+        </Canvas>
+      </Suspense>
+    </div>
+  );
+}

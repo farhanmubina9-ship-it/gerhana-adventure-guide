@@ -7,6 +7,22 @@ import { Menu, X } from "lucide-react";
 type UserProfile = { name: string; kelas: string } | null;
 
 export default function Header() {
+  // Prefetch heavy routes on hover to reduce perceived latency
+  const prefetchRoute = (path: string) => {
+    switch (path) {
+      case "/game":
+        import("@/pages/GamePage");
+        break;
+      case "/scene1-demo":
+        import("@/pages/Scene1Demo");
+        break;
+      case "/optimized-scene1":
+        import("@/pages/OptimizedScene1Demo");
+        break;
+      default:
+        break;
+    }
+  };
   const location = useLocation();
   const isActive = (path: string) => location.pathname === path;
   const [open, setOpen] = useState(false);
@@ -15,7 +31,11 @@ export default function Header() {
   const navigate = useNavigate();
   const firstName = profile?.name ? profile.name.split(" ")[0] : null;
   const logout = () => {
-    try { localStorage.removeItem("user_profile"); } catch {}
+    try { 
+      localStorage.removeItem("user_profile"); 
+    } catch (error) {
+      console.error('Error removing profile:', error);
+    }
     setProfile(null);
     close();
     navigate("/");
@@ -24,10 +44,17 @@ export default function Header() {
     try {
       const raw = localStorage.getItem("user_profile");
       setProfile(raw ? JSON.parse(raw) : null);
-    } catch {}
+    } catch (error) {
+      console.error('Error loading profile:', error);
+    }
     const onStorage = (e: StorageEvent) => {
       if (e.key === "user_profile") {
-        try { setProfile(e.newValue ? JSON.parse(e.newValue) : null); } catch { setProfile(null); }
+        try { 
+          setProfile(e.newValue ? JSON.parse(e.newValue) : null); 
+        } catch (error) { 
+          console.error('Error parsing profile:', error);
+          setProfile(null); 
+        }
       }
     };
     window.addEventListener("storage", onStorage);
@@ -46,6 +73,7 @@ export default function Header() {
           <Link className={cn("hover:text-primary", isActive("/materi") && "text-primary font-medium")} to="/materi">Materi</Link>
           <Link className={cn("hover:text-primary", isActive("/prayer") && "text-primary font-medium")} to="/prayer">Tata Cara</Link>
           <Link className={cn("hover:text-primary", isActive("/quiz") && "text-primary font-medium")} to="/quiz">Quiz</Link>
+          <Link className={cn("hover:text-primary", isActive("/game") && "text-primary font-medium")} to="/game" onMouseEnter={() => prefetchRoute('/game')}>Game</Link>
           <Link className={cn("hover:text-primary", isActive("/progress") && "text-primary font-medium")} to="/progress">Progres</Link>
           <Link className={cn("hover:text-primary", isActive("/certificate") && "text-primary font-medium")} to="/certificate">Sertifikat</Link>
         </nav>
@@ -99,6 +127,7 @@ export default function Header() {
             <Link onClick={close} className={cn("hover:text-primary", isActive("/materi") && "text-primary font-medium")} to="/materi">Materi</Link>
             <Link onClick={close} className={cn("hover:text-primary", isActive("/prayer") && "text-primary font-medium")} to="/prayer">Tata Cara</Link>
             <Link onClick={close} className={cn("hover:text-primary", isActive("/quiz") && "text-primary font-medium")} to="/quiz">Quiz</Link>
+            <Link onClick={close} className={cn("hover:text-primary", isActive("/game") && "text-primary font-medium")} to="/game">Game</Link>
             <Link onClick={close} className={cn("hover:text-primary", isActive("/progress") && "text-primary font-medium")} to="/progress">Progres</Link>
             <Link onClick={close} className={cn("hover:text-primary", isActive("/certificate") && "text-primary font-medium")} to="/certificate">Sertifikat</Link>
             {/* Jangan tampilkan Masuk di panel, karena sudah di luar dekat toggle tema */}

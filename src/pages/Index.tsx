@@ -1,16 +1,19 @@
 import Hero from "@/components/Hero";
 import MotivationSection from "@/components/MotivationSection";
 import AchievementBadges from "@/components/AchievementBadges";
-import { BookOpen, Sun, Clock, Lightbulb } from "lucide-react";
+import { BookOpen, Sun, Clock, Lightbulb, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { useNavigate } from "react-router-dom";
 
 const Index = () => {
   const learningModules: never[] = [];
+  const navigate = useNavigate();
 
   return (
     <main className="min-h-screen">
       <Hero />
       
-
       <MotivationSection />
       <AchievementBadges />
 

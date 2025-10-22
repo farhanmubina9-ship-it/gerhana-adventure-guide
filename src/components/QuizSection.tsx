@@ -74,14 +74,11 @@ const QuizSection = () => {
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
   const [score, setScore] = useState(0);
-  const [answers, setAnswers] = useState<(number | null)[]>(Array(questions.length).fill(null));
+
   const [quizCompleted, setQuizCompleted] = useState(false);
 
   const handleAnswerSelect = (answerIndex: number) => {
     setSelectedAnswer(answerIndex);
-    const newAnswers = [...answers];
-    newAnswers[currentQuestion] = answerIndex;
-    setAnswers(newAnswers);
   };
 
   const handleNext = () => {
@@ -104,7 +101,7 @@ const QuizSection = () => {
   const handleContinue = () => {
     if (currentQuestion < questions.length - 1) {
       setCurrentQuestion(currentQuestion + 1);
-      setSelectedAnswer(answers[currentQuestion + 1]);
+      setSelectedAnswer(null); // Reset pilihan untuk soal baru
       setShowResult(false);
     } else {
       setQuizCompleted(true);
@@ -123,7 +120,7 @@ const QuizSection = () => {
     setSelectedAnswer(null);
     setShowResult(false);
     setScore(0);
-    setAnswers(Array(questions.length).fill(null));
+
     setQuizCompleted(false);
   };
 

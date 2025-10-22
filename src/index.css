@@ -38,28 +38,75 @@ All colors MUST be HSL.
 
     --radius: 0.75rem;
     
-    --gradient-hero: linear-gradient(135deg, hsl(185 70% 35%), hsl(185 60% 45%));
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%), hsl(210 30% 98%));
-    --gradient-accent: linear-gradient(135deg, hsl(40 95% 55%), hsl(45 90% 60%));
+    /* Fix gradient syntax by adding commas in HSL values */
+    --gradient-hero: linear-gradient(135deg, hsl(185, 70%, 35%), hsl(185, 60%, 45%));
+    --gradient-card: linear-gradient(180deg, hsl(0, 0%, 100%), hsl(210, 30%, 98%));
+    --gradient-accent: linear-gradient(135deg, hsl(40, 95%, 55%), hsl(45, 90%, 60%));
     
-    --shadow-soft: 0 4px 20px -4px hsl(185 70% 35% / 0.15);
-    --shadow-glow: 0 0 30px hsl(40 95% 55% / 0.3);
+    --shadow-soft: 0 4px 20px -4px hsla(185, 70%, 35%, 0.15);
+    --shadow-glow: 0 0 30px hsla(40, 95%, 55%, 0.3);
 
     --sidebar-background: 0 0% 98%;
-
     --sidebar-foreground: 240 5.3% 26.1%;
-
     --sidebar-primary: 240 5.9% 10%;
-
     --sidebar-primary-foreground: 0 0% 98%;
-
     --sidebar-accent: 240 4.8% 95.9%;
-
     --sidebar-accent-foreground: 240 5.9% 10%;
-
     --sidebar-border: 220 13% 91%;
-
     --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  /* Solar/Lunar themes applied via <html> or <body> class */
+  .theme-solar {
+    --background: 210 40% 98%;
+    --foreground: 215 25% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 215 25% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 25% 15%;
+    --primary: 185 70% 35%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 145 60% 45%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 210 30% 94%;
+    --muted-foreground: 215 15% 50%;
+    --accent: 40 95% 55%;
+    --accent-foreground: 215 25% 15%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 210 20% 88%;
+    --input: 210 20% 88%;
+    --ring: 185 70% 35%;
+    --gradient-hero: linear-gradient(135deg, hsl(185, 70%, 35%), hsl(185, 60%, 45%));
+    --gradient-card: linear-gradient(180deg, hsl(0, 0%, 100%), hsl(210, 30%, 98%));
+    --gradient-accent: linear-gradient(135deg, hsl(40, 95%, 55%), hsl(45, 90%, 60%));
+    --shadow-soft: 0 4px 20px -4px hsla(185, 70%, 35%, 0.15);
+    --shadow-glow: 0 0 30px hsla(40, 95%, 55%, 0.3);
+  }
+
+  .theme-lunar {
+    --background: 215 30% 12%;
+    --foreground: 210 30% 95%;
+    --card: 215 28% 16%;
+    --card-foreground: 210 30% 95%;
+    --popover: 215 28% 16%;
+    --popover-foreground: 210 30% 95%;
+    --primary: 185 60% 50%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 145 50% 50%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 215 25% 20%;
+    --muted-foreground: 210 20% 65%;
+    --accent: 40 90% 60%;
+    --accent-foreground: 215 30% 12%;
+    --destructive: 0 62.8% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 215 20% 24%;
+    --input: 215 20% 24%;
+    --ring: 185 60% 50%;
+    --gradient-hero: linear-gradient(135deg, hsl(185, 60%, 40%), hsl(185, 50%, 50%));
+    --gradient-card: linear-gradient(180deg, hsl(215, 28%, 16%), hsl(215, 25%, 18%));
+    --gradient-accent: linear-gradient(135deg, hsl(40, 90%, 60%), hsl(45, 85%, 65%));
   }
 
   .dark {
@@ -91,113 +138,16 @@ All colors MUST be HSL.
     --input: 215 20% 24%;
     --ring: 185 60% 50%;
     
-    --gradient-hero: linear-gradient(135deg, hsl(185 60% 40%), hsl(185 50% 50%));
-    --gradient-card: linear-gradient(180deg, hsl(215 28% 16%), hsl(215 25% 18%));
-    --gradient-accent: linear-gradient(135deg, hsl(40 90% 55%), hsl(45 85% 65%));
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --gradient-hero: linear-gradient(135deg, hsl(185, 60%, 40%), hsl(185, 50%, 50%));
+    --gradient-card: linear-gradient(180deg, hsl(215, 28%, 16%), hsl(215, 25%, 18%));
+    --gradient-accent: linear-gradient(135deg, hsl(40, 90%, 60%), hsl(45, 85%, 65%));
   }
 
-  /* Eclipse theme modes */
-  :root.theme-solar {
-    --background: 45 100% 97%;
-    --foreground: 30 30% 15%;
-
-    --card: 0 0% 100%;
-    --card-foreground: 30 30% 15%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 30 30% 15%;
-
-    --primary: 40 95% 50%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 20 85% 55%;
-    --secondary-foreground: 0 0% 100%;
-
-    --muted: 45 60% 92%;
-    --muted-foreground: 30 20% 40%;
-
-    --accent: 50 95% 55%;
-    --accent-foreground: 30 30% 15%;
-
-    --destructive: 10 84% 55%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 45 30% 85%;
-    --input: 45 30% 85%;
-    --ring: 40 95% 50%;
-
-    --gradient-hero: linear-gradient(135deg, hsl(40 95% 55%), hsl(50 90% 60%));
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%), hsl(45 60% 96%));
-    --gradient-accent: linear-gradient(135deg, hsl(45 95% 55%), hsl(50 90% 60%));
-
-    --sidebar-background: 45 100% 97%;
-    --sidebar-foreground: 30 30% 15%;
-    --sidebar-primary: 40 95% 50%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 45 60% 92%;
-    --sidebar-accent-foreground: 30 30% 15%;
-    --sidebar-border: 45 30% 85%;
-    --sidebar-ring: 40 95% 50%;
-  }
-
-  :root.theme-lunar {
-    --background: 220 35% 10%;
-    --foreground: 210 30% 96%;
-
-    --card: 220 35% 14%;
-    --card-foreground: 210 30% 96%;
-
-    --popover: 220 35% 14%;
-    --popover-foreground: 210 30% 96%;
-
-    --primary: 220 80% 60%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 260 45% 55%;
-    --secondary-foreground: 0 0% 100%;
-
-    --muted: 220 25% 20%;
-    --muted-foreground: 210 20% 70%;
-
-    --accent: 210 90% 65%;
-    --accent-foreground: 220 35% 10%;
-
-    --destructive: 0 62% 48%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 220 20% 25%;
-    --input: 220 20% 25%;
-    --ring: 220 80% 60%;
-
-    --gradient-hero: linear-gradient(135deg, hsl(220 60% 30%), hsl(220 50% 40%));
-    --gradient-card: linear-gradient(180deg, hsl(220 35% 14%), hsl(220 30% 16%));
-    --gradient-accent: linear-gradient(135deg, hsl(210 90% 65%), hsl(220 80% 60%));
-
-    --sidebar-background: 220 35% 10%;
-    --sidebar-foreground: 210 30% 96%;
-    --sidebar-primary: 220 80% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 25% 20%;
-    --sidebar-accent-foreground: 210 30% 96%;
-    --sidebar-border: 220 25% 20%;
-    --sidebar-ring: 220 80% 60%;
-  }
-}
-
-@layer base {
   * {
-    @apply border-border;
+    @apply border-[hsl(var(--border))];
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-[hsl(var(--background))] text-[hsl(var(--foreground))];
   }
 }

@@ -1,0 +1,277 @@
+import { Suspense, memo } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { Box } from '@react-three/drei';
+
+interface RobloxCharacterProps {
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+}
+
+const RobloxCharacter = memo(function RobloxCharacter({ 
+  position = [0, 0, 0], 
+  rotation = [0, 0, 0] 
+}: RobloxCharacterProps) {
+  return (
+    <group position={position} rotation={rotation}>
+      <Box args={[0.5, 1, 0.5]}>
+        <meshBasicMaterial color="#f0f0f0" />
+      </Box>
+    </group>
+  );
+});
+
+export default function Scene1Demo() {  const handleRadioClick = () => {
+    setRadioPlaying(!radioPlaying);
+  };
+
+  const handleChoice = (choice: 'learn' | 'prepare') => {
+    setSelectedChoice(choice);
+    setDialogueStep(choice);
+    
+    // Show continue button after a delay
+    setTimeout(() => {
+      setShowContinueButton(true);
+    }, 2000);
+  };
+
+  const handleContinue = () => {
+    // Navigate to the next scene or back to game
+    navigate('/game');
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-blue-900 to-blue-700 py-8 px-4">
+      <div className="container mx-auto max-w-4xl">
+        <div className="mb-6">
+          <Button
+            onClick={() => navigate('/game')}
+            variant="outline"
+            className="gap-2 bg-white/10 hover:bg-white/20 text-white border-white/30"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Kembali ke Game
+          </Button>
+        </div>
+        
+        <div className="bg-white/10 backdrop-blur-sm rounded-lg p-6">
+          <h2 className="text-2xl font-bold text-white mb-6 text-center">🏠 Scene 1: Rumah</h2>
+          
+          {/* Simple Visual Scene */}
+          <div className="bg-gradient-to-b from-sky-300 to-green-400 rounded-lg p-8 mb-6 min-h-64 relative overflow-hidden">
+            
+            {/* Radio with interactive state */}
+            <div 
+              className={`absolute bottom-12 right-12 text-3xl cursor-pointer hover:scale-110 transition-all duration-300 ${
+                radioPlaying ? 'animate-pulse' : ''
+              }`}
+              onClick={handleRadioClick}
+              title="Klik untuk menghidupkan/mematikan radio"
+            >
+              📻
+              {radioPlaying && (
+                <div className="absolute -top-2 -right-2">
+                  <Volume2 className="w-4 h-4 text-green-600 animate-pulse" />
+                </div>
+              )}
+            </div>
+            
+            {/* Radio waves animation when playing */}
+            {radioPlaying && (
+              <>
+                <div className="absolute bottom-12 right-12 w-12 h-12 border-2 border-blue-500 rounded-full animate-ping opacity-75"></div>
+                <div className="absolute bottom-12 right-12 w-16 h-16 border-2 border-blue-400 rounded-full animate-ping opacity-50" style={{ animationDelay: '0.3s' }}></div>
+              </>
+            )}
+            
+            {/* 3D Scene */}
+            <div className="absolute inset-0" style={{ zIndex: 0 }}>
+              <Suspense fallback={
+                <div className="w-full h-full flex items-center justify-center bg-gray-900">
+                  <div className="text-white text-xl">Loading Scene...</div>
+                </div>
+              }>
+                <Canvas 
+                  camera={{ position: [0, 2, 5], fov: 40 }}
+                  dpr={0.6}
+                  gl={{ 
+                    antialias: false,
+                    alpha: false,
+                    stencil: false,
+                    depth: false,
+                    powerPreference: "low-power"
+                  }}
+                  style={{ height: '200px', width: '200px' }}
+                  frameloop="demand"
+                >
+                  <color attach="background" args={['#87CEEB']} />
+                  <RobloxCharacter 
+                    position={characterPosition}
+                    rotation={characterRotation}
+                  />
+                </Canvas>
+              </Suspense>
+            </div>
+
+            {/* Mobile Controls */}
+            <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 flex flex-col gap-2 z-10">
+              <div className="flex justify-center">
+                <button
+                  className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white"
+                  onTouchStart={() => handleKeyPress({ key: 'ArrowUp' } as KeyboardEvent)}
+                >
+                  ⬆️
+                </button>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white"
+                  onTouchStart={() => handleKeyPress({ key: 'ArrowLeft' } as KeyboardEvent)}
+                >
+                  ⬅️
+                </button>
+                <button
+                  className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white"
+                  onTouchStart={() => handleKeyPress({ key: 'ArrowDown' } as KeyboardEvent)}
+                >
+                  ⬇️
+                </button>
+                <button
+                  className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white"
+                  onTouchStart={() => handleKeyPress({ key: 'ArrowRight' } as KeyboardEvent)}
+                >
+                  ➡️
+                </button>
+              </div>
+            </div>
+
+            {/* Controls Guide */}
+            <div className="absolute top-4 left-4 bg-black/50 text-white p-2 rounded-lg text-sm z-10">
+              <p>Controls:</p>
+              <p>WASD or Arrow Keys - Move</p>
+              <p>Space - Jump</p>
+            </div>
+
+          {/* Ground */}
+            <div className="absolute bottom-0 left-0 right-0 h-8 bg-green-600" style={{ zIndex: 1 }}></div>
+          </div>
+          
+          {/* Dialogue with animations */}
+          <div className="bg-gray-800 rounded-lg p-6 animate-fadeIn">
+            {dialogueStep === 'intro' && (
+              <div className="mb-4 animate-slideUp">
+                <p className="text-white/60 text-sm mb-2">📻 Suara radio terdengar...</p>
+                <p className="text-white/90 italic">"Berita terbaru: Gerhana matahari total akan terjadi hari ini pukul 10:00 WIB. Diimbau untuk melaksanakan salat kusuf..."</p>
+              </div>
+            )}
+            
+            {dialogueStep === 'choice' && (
+              <>
+                <div className="mb-4 animate-slideUp">
+                  <p className="text-white text-lg mb-2">👨 <strong>Ayah:</strong></p>
+                  <p className="text-white/90 mb-4">"Nak, dengar ini! Radio memberitakan akan ada gerhana matahari total hari ini. Ayo kita ke masjid untuk salat kusuf."</p>
+                </div>
+                
+                <div className="space-y-3">
+                  <button 
+                    onClick={() => handleChoice('learn')}
+                    disabled={selectedChoice !== null}
+                    className={`w-full p-3 rounded-lg transition-all text-left transform hover:scale-105 ${
+                      selectedChoice === 'learn' 
+                        ? 'bg-green-700 text-white ring-4 ring-green-400' 
+                        : selectedChoice === null 
+                        ? 'bg-green-600 hover:bg-green-700 text-white' 
+                        : 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                    }`}
+                  >
+                    💡 "Ayah, apa itu salat kusuf? Aku ingin belajar!"
+                  </button>
+                  <button 
+                    onClick={() => handleChoice('prepare')}
+                    disabled={selectedChoice !== null}
+                    className={`w-full p-3 rounded-lg transition-all text-left transform hover:scale-105 ${
+                      selectedChoice === 'prepare' 
+                        ? 'bg-blue-700 text-white ring-4 ring-blue-400' 
+                        : selectedChoice === null 
+                        ? 'bg-blue-600 hover:bg-blue-700 text-white' 
+                        : 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                    }`}
+                  >
+                    ⚡ "Wah menarik! Ayo langsung siapkan perlengkapan!"
+                  </button>
+                </div>
+              </>
+            )}
+            
+            {dialogueStep === 'learn' && (
+              <div className="space-y-4 animate-slideUp">
+                <div className="mb-4">
+                  <p className="text-white text-lg mb-2">👨 <strong>Ayah:</strong></p>
+                  <p className="text-white/90 mb-4">
+                    "Bagus sekali kamu ingin belajar! Salat kusuf adalah salat yang dilakukan ketika terjadi gerhana matahari. Ini adalah salat sunnah yang sangat dianjurkan."
+                  </p>
+                </div>
+                
+                <div className="bg-blue-900/50 rounded-lg p-4">
+                  <p className="text-white text-lg mb-2">🧒 <strong>Kamu:</strong></p>
+                  <p className="text-white/90">
+                    "Ooh begitu! Terima kasih Ayah. Sekarang aku mengerti. Ayo kita bersiap ke masjid!"
+                  </p>
+                </div>
+                
+                <div className="bg-green-900/30 rounded-lg p-3 border border-green-500/50">
+                  <p className="text-green-300 text-sm">
+                    ✨ <strong>Pengetahuan baru didapat!</strong> Kamu sekarang tahu tentang salat kusuf.
+                  </p>
+                </div>
+              </div>
+            )}
+            
+            {dialogueStep === 'prepare' && (
+              <div className="space-y-4 animate-slideUp">
+                <div className="mb-4">
+                  <p className="text-white text-lg mb-2">👨 <strong>Ayah:</strong></p>
+                  <p className="text-white/90 mb-4">
+                    "Semangat yang bagus! Ayo kita siapkan perlengkapan shalat. Jangan lupa ambil mukena/sarung dan sajadah."
+                  </p>
+                </div>
+                
+                <div className="bg-blue-900/50 rounded-lg p-4">
+                  <p className="text-white text-lg mb-2">🧒 <strong>Kamu:</strong></p>
+                  <p className="text-white/90">
+                    "Siap Ayah! Aku sudah siap. Ayo berangkat ke masjid!"
+                  </p>
+                </div>
+                
+                <div className="bg-blue-900/30 rounded-lg p-3 border border-blue-500/50">
+                  <p className="text-blue-300 text-sm">
+                    ⚡ <strong>Semangat bertambah!</strong> Kamu siap untuk petualangan ini.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+          
+          {/* Continue Button */}
+          {showContinueButton && (
+            <div className="mt-6 animate-fadeIn">
+              <Button
+                onClick={handleContinue}
+                className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white py-6 text-lg font-bold shadow-lg transform hover:scale-105 transition-all"
+              >
+                Lanjutkan ke Scene Berikutnya →
+              </Button>
+            </div>
+          )}
+        </div>
+        
+        <div className="mt-6 text-center text-white/70 text-sm">
+          {dialogueStep === 'choice' && <p>💡 Pilih respons untuk melanjutkan cerita</p>}
+          {(dialogueStep === 'learn' || dialogueStep === 'prepare') && !showContinueButton && (
+            <p className="animate-pulse">⏳ Memuat dialog...</p>
+          )}
+          {radioPlaying && <p className="text-yellow-300 animate-pulse">📻 Radio sedang menyala</p>}
+        </div>
+      </div>
+    </div>
+  );
+}

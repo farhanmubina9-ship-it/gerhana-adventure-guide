@@ -1,38 +1,30 @@
 {
-  "id": "/paiadventure",
   "name": "Gerhana Adventure Guide",
-  "short_name": "Gerhana Guide",
-  "description": "Panduan pembelajaran Salat Gerhana untuk kelas 8",
-  "start_url": "/paiadventure",
-  "scope": "/paiadventure",
+  "short_name": "PAI Adventure",
+  "description": "Aplikasi pembelajaran Salat Gerhana untuk siswa kelas 8 - Dapat digunakan offline",
+  "start_url": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "scope": "./",
   "background_color": "#ffffff",
-  "theme_color": "#3b82f6",
-  "categories": ["education", "learning"],
-  "lang": "id",
-  "dir": "ltr",
-  "prefer_related_applications": false,
+  "theme_color": "#2563eb",
+  "orientation": "portrait",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "./icon-512.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     }
   ],
-  "screenshots": [
-    {
-      "src": "./placeholder.svg",
-      "sizes": "1280x720",
-      "type": "image/svg+xml",
-      "form_factor": "wide"
-    }
-  ]
+  "categories": ["education", "productivity"],
+  "lang": "id",
+  "dir": "ltr",
+  "prefer_related_applications": false,
+  "offline_enabled": true
 }

@@ -4,9 +4,23 @@ import { useEffect, useState } from "react";
 import { getProgress, toggleModule } from "@/lib/progress";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
+import { useNavigate } from "react-router-dom";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function Materi() {
   const [progress, setProgress] = useState(getProgress());
+  const [showNavigationDialog, setShowNavigationDialog] = useState(false);
+  const [showPermanentButton, setShowPermanentButton] = useState(false);
+  const navigate = useNavigate();
   const learningModules = [
     {
       title: "Pengertian Salat Gerhana",
@@ -63,13 +77,32 @@ export default function Materi() {
     const wasCompleted = progress.completedModules.includes(mappedId);
     const next = toggleModule(mappedId);
     setProgress(next);
-    toast({
-      title: wasCompleted ? "Ditandai belum selesai" : "Modul selesai",
-      description: wasCompleted
-        ? "Progres diperbarui. Sertifikat menyesuaikan."
-        : "Progres & sertifikat diperbarui. Lanjutkan ke modul berikutnya.",
-      duration: 1000,
-    });
+    
+    if (!wasCompleted) {
+      // Jika baru selesai, cek apakah semua materi sudah selesai
+      const allMateriCompleted = materiIds.every(id => next.completedModules.includes(id));
+      
+      if (allMateriCompleted) {
+        toast({
+          title: "Semua Materi Selesai! 🎉",
+          description: "Selamat! Semua materi telah diselesaikan.",
+          duration: 2000,
+        });
+        setTimeout(() => setShowNavigationDialog(true), 2000);
+      } else {
+        toast({
+          title: "Modul selesai",
+          description: "Progres & sertifikat diperbarui. Lanjutkan ke modul berikutnya.",
+          duration: 1000,
+        });
+      }
+    } else {
+      toast({
+        title: "Ditandai belum selesai",
+        description: "Progres diperbarui. Sertifikat menyesuaikan.",
+        duration: 1000,
+      });
+    }
   };
 
   useEffect(() => {
@@ -93,7 +126,7 @@ export default function Materi() {
                 <Button
                   variant={progress.completedModules.includes(materiIds[index]) ? 'default' : 'outline'}
                   onClick={() => handleToggle(materiIds[index])}
-                  className={progress.completedModules.includes(materiIds[index]) ? 'bg-gradient-to-r from-secondary to-secondary/80' : ''}
+                  className={`${progress.completedModules.includes(materiIds[index]) ? 'bg-gradient-to-r from-secondary to-secondary/80' : ''} transition-all duration-300 hover:scale-105 active:scale-95`}
                 >
                   {progress.completedModules.includes(materiIds[index]) ? 'Tandai belum selesai' : 'Tandai selesai'}
                 </Button>
@@ -101,6 +134,41 @@ export default function Materi() {
             </div>
           ))}
         </div>
+        
+        {/* Tombol Lanjut Permanen - muncul 2 detik setelah klik Tetap di Sini */}
+        {showPermanentButton && (
+          <div className="mt-8 flex justify-center">
+            <Button 
+              size="lg" 
+              onClick={() => navigate('/prayer')}
+              className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 gap-2 shadow-lg text-lg px-8 py-3 animate-in fade-in-0 slide-in-from-bottom-4 duration-500 hover:scale-105 active:scale-95 transition-all"
+            >
+              Lanjut ke Tata Cara →
+            </Button>
+          </div>
+        )}
+        
+        <AlertDialog open={showNavigationDialog} onOpenChange={setShowNavigationDialog}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>🎉 Materi Selesai!</AlertDialogTitle>
+              <AlertDialogDescription>
+                Selamat! Kamu telah menyelesaikan semua materi pembelajaran Salat Gerhana. 
+                Mau lanjut ke Tata Cara Salat Gerhana?
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel onClick={() => {
+                setShowNavigationDialog(false);
+                setTimeout(() => setShowPermanentButton(true), 2000);
+              }}>Tetap di Sini</AlertDialogCancel>
+              <AlertDialogAction onClick={() => navigate('/prayer')}>
+                Ya, Lanjut ke Tata Cara
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
       </div>
     </main>
   );
