@@ -20,6 +20,16 @@ import InstallPrompt from "@/components/InstallPrompt";
 
 const queryClient = new QueryClient();
 
+const LoadingFallback = () => (
+  <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 to-secondary/5">
+    <div className="text-center space-y-4">
+      <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      <p className="text-lg text-muted-foreground">Memuat halaman...</p>
+      <p className="text-sm text-muted-foreground/70">Harap tunggu sebentar</p>
+    </div>
+  </div>
+);
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -27,7 +37,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Header />
-        <Suspense fallback={<div className="p-8 text-center">Memuat...</div>}>
+        <Suspense fallback={<LoadingFallback />}>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/login" element={<Login />} />

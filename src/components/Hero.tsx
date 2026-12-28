@@ -19,6 +19,7 @@ const Hero = () => {
         />
       </div>
       
+      
       <div className="container relative z-10 px-4 py-14 sm:py-16 md:py-20 mx-auto text-center">
         <div className="inline-block mb-6 px-6 py-2 bg-accent/20 backdrop-blur-sm rounded-full border border-accent/30">
           <span className="text-sm font-semibold text-accent-foreground">🌙 PAI Adventure - Kelas 8</span>
