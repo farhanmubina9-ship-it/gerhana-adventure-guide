@@ -41,6 +41,7 @@ interface ExplorationItem {
   collected: boolean;
   importance: 'required' | 'bonus';
   hiddenUntil?: string;
+  detailContent?: string;
 }
 
 interface Achievement {
@@ -118,6 +119,7 @@ const MasjidGame = () => {
   const [showAchievements, setShowAchievements] = useState(false);
   const [showStats, setShowStats] = useState(false);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
+  const [showItemDetail, setShowItemDetail] = useState<ExplorationItem | null>(null);
 
   // Achievements system
   const achievements: Achievement[] = [
@@ -289,7 +291,39 @@ const MasjidGame = () => {
           icon: '📋',
           description: 'Panduan lengkap tata cara salat kusuf dengan gambar',
           collected: false,
-          importance: 'required'
+          importance: 'required',
+          detailContent: `📖 TATA CARA SALAT KUSUF (GERHANA MATAHARI)
+
+🕌 Niat:
+"Ushalli sunnatal kusufi rak'ataini lillahi ta'ala"
+(Aku niat salat sunnah kusuf 2 rakaat karena Allah Ta'ala)
+
+📿 Rakaat Pertama:
+1. Takbiratul Ihram: Allahu Akbar
+2. Qiyam Pertama: Baca Al-Fatihah + Surat Panjang (misal: Al-Baqarah)
+3. Rukuk Pertama: Rukuk yang panjang, dzikir: "Subhana Rabbiyal 'Azhim" (minimal 3x atau lebih lama)
+4. I'tidal Pertama: Berdiri tegak, baca: "Sami'allahu liman hamidah, Rabbana lakal hamd"
+5. Qiyam Kedua: Baca Al-Fatihah + Surat Panjang (lebih pendek dari qiyam pertama)
+6. Rukuk Kedua: Rukuk yang panjang
+7. I'tidal Kedua: Berdiri tegak
+8. Sujud 2x: Sujud yang panjang, dzikir: "Subhana Rabbiyal A'la"
+9. Duduk di antara 2 sujud
+
+📿 Rakaat Kedua:
+Sama seperti rakaat pertama (ada 2 qiyam dan 2 rukuk), namun bacaan lebih pendek.
+
+🤲 Tasyahud & Salam:
+Setelah sujud terakhir, duduk tasyahud, baca tahiyat, shalawat, dan doa. Kemudian salam ke kanan dan kiri.
+
+💡 Catatan Penting:
+• Salat kusuf dilakukan saat gerhana terjadi
+• Dilakukan secara berjamaah atau sendiri
+• Setelah salat, imam menyampaikan khutbah
+• Perbanyak dzikir, istighfar, dan doa
+• Salat kusuf adalah sunnah muakkad (sangat dianjurkan)
+
+🌟 Hikmah: Gerhana adalah tanda kebesaran Allah, bukan karena kematian atau kelahiran seseorang. Rasulullah ﷺ bersabda: "Sesungguhnya matahari dan bulan adalah dua tanda dari tanda-tanda Allah, tidak tergerahana karena kematian atau kelahiran seseorang."
+`
         },
         {
           id: 'wudu_guide',
@@ -297,7 +331,53 @@ const MasjidGame = () => {
           icon: '💧',
           description: 'Panduan wudu yang benar sesuai sunnah',
           collected: false,
-          importance: 'bonus'
+          importance: 'bonus',
+          detailContent: `💧 TATA CARA WUDU SESUAI SUNNAH
+
+🤲 Niat (di dalam hati):
+"Nawaitul wudhu-a lirof'il hadatsi shoghiri fardhol lillahi ta'ala"
+(Aku niat wudu untuk menghilangkan hadats kecil, fardhu karena Allah Ta'ala)
+
+📝 Langkah-langkah Wudu:
+
+1️⃣ MEMBASUH KEDUA TELAPAK TANGAN (3x)
+Basuh kedua telapak tangan hingga pergelangan tangan sebanyak 3 kali sambil berdoa:
+"Alhamdulillahil ladzi ja'alal ma-a thahura"
+
+2️⃣ BERKUMUR-KUMUR (3x)
+Berkumur-kumur 3 kali sambil membersihkan mulut dan gigi
+
+3️⃣ MENGHIRUP AIR KE HIDUNG (3x)
+Hirup air ke hidung lalu keluarkan (istinsyaq dan istintsar)
+
+4️⃣ MEMBASUH MUKA (3x)
+Basuh seluruh wajah dari telinga ke telinga, dari dahi hingga dagu, 3 kali
+
+5️⃣ MEMBASUH KEDUA TANGAN HINGGA SIKU (3x)
+Basuh tangan kanan dulu dari ujung jari hingga siku 3x, lalu tangan kiri 3x
+
+6️⃣ MENGUSAP KEPALA (1x)
+Usap sebagian atau seluruh kepala dengan tangan basah, dari depan ke belakang
+
+7️⃣ MENGUSAP KEDUA TELINGA (1x)
+Usap bagian dalam telinga dengan jari telunjuk, bagian luar dengan ibu jari
+
+8️⃣ MEMBASUH KEDUA KAKI HINGGA MATA KAKI (3x)
+Basuh kaki kanan dulu 3x, lalu kaki kiri 3x, pastikan sela-sela jari kaki terbasuh
+
+🤲 DOA SETELAH WUDU:
+"Asyhadu an laa ilaaha illallah wahdahu laa syarika lah, wa asyhadu anna Muhammadan 'abduhu wa rasuluhu. Allahumma ja'alni minat tawwabina waj'alni minal mutathahhirin"
+
+(Aku bersaksi bahwa tidak ada Tuhan selain Allah yang Maha Esa, tidak ada sekutu bagi-Nya, dan aku bersaksi bahwa Muhammad adalah hamba dan utusan-Nya. Ya Allah, jadikanlah aku termasuk orang yang bertaubat dan orang yang bersuci)
+
+✨ Sunnah-sunnah Wudu:
+• Membaca Bismillah sebelum wudu
+• Bersiwak sebelum wudu
+• Membasuh anggota wudu 3 kali
+• Mendahulukan anggota wudu yang kanan
+• Tidak berlebihan menggunakan air
+• Mengusap seluruh kepala
+`
         },
         {
           id: 'eclipse_info',
@@ -305,7 +385,73 @@ const MasjidGame = () => {
           icon: '🌒',
           description: 'Informasi ilmiah tentang gerhana matahari',
           collected: false,
-          importance: 'bonus'
+          importance: 'bonus',
+          detailContent: `🌒 INFORMASI GERHANA MATAHARI
+
+🔬 PENJELASAN ILMIAH:
+
+Gerhana matahari terjadi ketika Bulan berada di antara Bumi dan Matahari, sehingga Bulan menghalangi cahaya Matahari yang menuju Bumi.
+
+📊 JENIS-JENIS GERHANA MATAHARI:
+
+1. 🌑 Gerhana Matahari Total
+   • Matahari tertutup sempurna oleh Bulan
+   • Langit menjadi sangat gelap seperti malam
+   • Terlihat korona (mahkota) Matahari
+   • Durasi maksimal: ~7.5 menit
+   • Paling langka dan spektakuler
+
+2. 🌘 Gerhana Matahari Sebagian
+   • Hanya sebagian Matahari tertutup Bulan
+   • Langit sedikit gelap
+   • Paling sering terjadi
+
+3. 🌕 Gerhana Matahari Cincin (Annular)
+   • Bulan lebih kecil dari Matahari
+   • Muncul cincin cahaya di sekeliling Bulan
+   • Terjadi saat Bulan di titik terjauh dari Bumi
+
+4. 🌓 Gerhana Matahari Hybrid
+   • Kombinasi gerhana total dan cincin
+   • Sangat jarang terjadi
+
+⚠️ PERINGATAN KESELAMATAN:
+
+❌ JANGAN MELIHAT GERHANA LANGSUNG!
+✅ Gunakan kacamata gerhana khusus
+✅ Gunakan proyeksi lubang jarum (pinhole)
+✅ Gunakan kaca las nomor 14 atau lebih gelap
+
+🔴 Bahaya melihat langsung:
+• Kerusakan retina permanen
+• Kehilangan penglihatan
+• Tidak ada rasa sakit saat terjadi
+
+🕌 PANDANGAN ISLAM:
+
+📖 Rasulullah ﷺ bersabda:
+"إِنَّ الشَّمْسَ وَالْقَمَرَ آيَتَانِ مِنْ آيَاتِ اللَّهِ، لاَ يَنْكَسِفَانِ لِمَوْتِ أَحَدٍ وَلاَ لِحَيَاتِهِ، فَإِذَا رَأَيْتُمْ ذَلِكَ فَادْعُوا اللَّهَ وَكَبِّرُوا وَصَلُّوا وَتَصَدَّقُوا"
+
+"Sesungguhnya matahari dan bulan adalah dua tanda di antara tanda-tanda (kekuasaan) Allah. Keduanya tidak mengalami gerhana karena kematian atau kelahiran seseorang. Jika kalian melihat gerhana, maka berdoalah kepada Allah, bertakbirlah, salatlah, dan bersedekahlah."
+(HR. Bukhari & Muslim)
+
+🤲 Yang Dianjurkan Saat Gerhana:
+✅ Melaksanakan Salat Kusuf berjamaah
+✅ Memperbanyak dzikir dan istighfar
+✅ Bertakbir: "Allahu Akbar"
+✅ Berdoa memohon ampunan
+✅ Bersedekah
+✅ Merenungi kebesaran Allah SWT
+
+💡 HIKMAH GERHANA:
+1. Mengingatkan kebesaran Allah SWT
+2. Pengingat akan hari kiamat
+3. Ajakan untuk bertakwa
+4. Momentum spiritual untuk mendekatkan diri kepada Allah
+5. Tanda bahwa manusia lemah tanpa kehendak Allah
+
+🌟 Subhanallah! Gerhana mengajarkan kita bahwa segala sesuatu di alam semesta ini tunduk pada keteraturan dan kehendak Allah SWT.
+`
         }
       ],
       dialogs: [
@@ -521,53 +667,60 @@ const MasjidGame = () => {
       return;
     }
 
-    setGameState(prev => ({
-      ...prev,
-      score: prev.score + (option.score || 0),
-      currentScene: option.next === -1 ? prev.currentScene : option.next || prev.currentScene,
-      currentDialog: 0,
-      completed: option.next === -1,
-      eclipseProgress: Math.min(prev.eclipseProgress + 14, 100),
-      showExploration: false
-    }));
-    
-    // Check completion achievements
-    if (option.next === -1) {
-      if (gameState.score >= 400) checkAchievements('perfect_score');
-      if (gameState.timeSpent < 300) checkAchievements('speed_runner');
-      if (gameState.hintsUsed === 0) checkAchievements('no_hints');
-      
-      const allBonusItems = scenes.flatMap(s => s.explorationItems?.filter(i => i.importance === 'bonus') || []);
-      const collectedBonus = allBonusItems.filter(i => gameState.inventory.includes(i.id));
-      if (collectedBonus.length === allBonusItems.length) checkAchievements('collector');
-      
-      // Save completion to leaderboard
-      saveToLeaderboard();
-      
-      // Clear saved game since completed
-      localStorage.removeItem('pai_adventure_save');
-      
-      // Celebration effect
-      setTimeout(() => {
-        if (gameState.soundEnabled) {
-          console.log('🎉 Completion celebration sound!');
-        }
-      }, 500);
-    }
-    
+    // Add score first and show toast
     if (option.score && option.score > 0) {
+      setGameState(prev => ({ ...prev, score: prev.score + (option.score || 0) }));
       toast({
         title: "Barakallahu! ✨",
         description: `+${option.score} poin! ${option.hint || ''}`,
         duration: 2000,
       });
     }
+    
+    // Delay scene transition to give user time to read
+    setTimeout(() => {
+      setGameState(prev => ({
+        ...prev,
+        currentScene: option.next === -1 ? prev.currentScene : option.next || prev.currentScene,
+        currentDialog: 0,
+        completed: option.next === -1,
+        eclipseProgress: Math.min(prev.eclipseProgress + 14, 100),
+        showExploration: false
+      }));
+    }, 1500);
+    
+    // Check completion achievements (delayed)
+    if (option.next === -1) {
+      setTimeout(() => {
+        if (gameState.score >= 400) checkAchievements('perfect_score');
+        if (gameState.timeSpent < 300) checkAchievements('speed_runner');
+        if (gameState.hintsUsed === 0) checkAchievements('no_hints');
+        
+        const allBonusItems = scenes.flatMap(s => s.explorationItems?.filter(i => i.importance === 'bonus') || []);
+        const collectedBonus = allBonusItems.filter(i => gameState.inventory.includes(i.id));
+        if (collectedBonus.length === allBonusItems.length) checkAchievements('collector');
+        
+        // Save completion to leaderboard
+        saveToLeaderboard();
+        
+        // Clear saved game since completed
+        localStorage.removeItem('pai_adventure_save');
+        
+        // Celebration effect
+        if (gameState.soundEnabled) {
+          console.log('🎉 Completion celebration sound!');
+        }
+      }, 2000);
+    }
   };
 
   const nextDialog = () => {
     const scene = getCurrentScene();
     if (gameState.currentDialog < scene.dialogs.length - 1) {
-      setGameState(prev => ({ ...prev, currentDialog: prev.currentDialog + 1 }));
+      // Add small delay for smoother transition
+      setTimeout(() => {
+        setGameState(prev => ({ ...prev, currentDialog: prev.currentDialog + 1 }));
+      }, 300);
     }
   };
 
@@ -575,8 +728,25 @@ const MasjidGame = () => {
     const scene = getCurrentScene();
     const item = scene.explorationItems?.find(i => i.id === itemId);
     
-    if (!item || gameState.inventory.includes(itemId)) return;
+    // Prevent adding duplicate items
+    if (!item || gameState.inventory.includes(itemId)) {
+      if (gameState.inventory.includes(itemId)) {
+        toast({
+          title: "Sudah Dikumpulkan! ✅",
+          description: `${item?.name || 'Item ini'} sudah ada di inventory`,
+          duration: 2000,
+        });
+      }
+      return;
+    }
 
+    // Show detail content if available
+    if (item.detailContent) {
+      setShowItemDetail(item);
+      return;
+    }
+
+    // Otherwise, collect immediately (for items without detail)
     const points = item.importance === 'required' ? 15 : 10;
     
     setGameState(prev => ({
@@ -585,10 +755,29 @@ const MasjidGame = () => {
       score: prev.score + points
     }));
 
+    toast({
+      title: item.importance === 'required' ? "Item Penting! ⭐" : "Item Bonus! ✨",
+      description: `${item.name} dikumpulkan (+${points} poin)`,
+      duration: 2000,
+    });
+  };
+
+  const confirmCollectItem = () => {
+    if (!showItemDetail) return;
+    
+    const scene = getCurrentScene();
+    const points = showItemDetail.importance === 'required' ? 15 : 10;
+    
+    setGameState(prev => ({
+      ...prev,
+      inventory: [...prev.inventory, showItemDetail.id],
+      score: prev.score + points
+    }));
+
     // Show hidden items
     if (scene.explorationItems) {
       scene.explorationItems.forEach(hiddenItem => {
-        if (hiddenItem.hiddenUntil === itemId) {
+        if (hiddenItem.hiddenUntil === showItemDetail.id) {
           toast({
             title: "Item Baru Ditemukan! 🔍",
             description: `${hiddenItem.icon} ${hiddenItem.name} sekarang tersedia!`,
@@ -599,25 +788,27 @@ const MasjidGame = () => {
     }
 
     toast({
-      title: item.importance === 'required' ? "Item Penting! ⭐" : "Item Bonus! ✨",
-      description: `${item.name} dikumpulkan (+${points} poin)`,
+      title: showItemDetail.importance === 'required' ? "Item Penting! ⭐" : "Item Bonus! ✨",
+      description: `${showItemDetail.name} dikumpulkan (+${points} poin)`,
       duration: 2000,
     });
 
     // Check if all required items collected
     const requiredItems = scene.explorationItems?.filter(i => i.importance === 'required') || [];
-    const collectedRequired = requiredItems.filter(i => gameState.inventory.includes(i.id)).length;
+    const collectedRequired = requiredItems.filter(i => gameState.inventory.includes(i.id) || i.id === showItemDetail.id).length;
     
     if (collectedRequired === requiredItems.length && requiredItems.length > 0) {
       setTimeout(() => {
         setGameState(prev => ({ ...prev, showExploration: false }));
         toast({
           title: "Siap Lanjut! 🎯",
-          description: "Semua item penting sudah terkumpul!",
-          duration: 2000,
+          description: "Semua item penting sudah terkumpul! Klik untuk melanjutkan cerita",
+          duration: 3000,
         });
-      }, 1500);
+      }, 2500);
     }
+    
+    setShowItemDetail(null);
   };
 
   const getHint = () => {
@@ -653,17 +844,24 @@ const MasjidGame = () => {
     const requiredItems = scene.explorationItems?.filter(i => i.importance === 'required') || [];
     const collectedRequired = requiredItems.filter(i => gameState.inventory.includes(i.id));
     
-    // If all required items collected, advance to next scene
+    // Close exploration first
+    setGameState(prev => ({ ...prev, showExploration: false }));
+    
+    // If all required items collected, advance to next scene with delay
     if (collectedRequired.length === requiredItems.length && requiredItems.length > 0) {
-      setGameState(prev => ({
-        ...prev,
-        showExploration: false,
-        currentScene: prev.currentScene + 1,
-        currentDialog: 0,
-        eclipseProgress: Math.min(prev.eclipseProgress + 14, 100)
-      }));
-    } else {
-      setGameState(prev => ({ ...prev, showExploration: false }));
+      setTimeout(() => {
+        setGameState(prev => ({
+          ...prev,
+          currentScene: prev.currentScene + 1,
+          currentDialog: 0,
+          eclipseProgress: Math.min(prev.eclipseProgress + 14, 100)
+        }));
+        toast({
+          title: "Scene Baru! 🎬",
+          description: "Mari lanjutkan petualangan...",
+          duration: 2000,
+        });
+      }, 1500);
     }
   };
 
@@ -828,41 +1026,39 @@ const MasjidGame = () => {
   // Start screen
   if (!gameState.gameStarted) {
     return (
-      <div className="flex flex-col items-center gap-4 p-4">
-        <Card className="p-8 w-full max-w-2xl">
-          <div className="text-center mb-6">
-            <div className="text-6xl mb-4">🌙</div>
-            <h1 className="text-3xl font-bold mb-2">PAI Adventure</h1>
-            <p className="text-lg text-muted-foreground mb-4">Petualangan Pembelajaran Salat Kusuf</p>
-            <p className="text-sm text-muted-foreground">
+      <div className="flex flex-col items-center gap-4 p-2 sm:p-4">
+        <Card className="p-4 sm:p-8 w-full max-w-2xl">
+          <div className="text-center mb-4 sm:mb-6">
+            <div className="text-4xl sm:text-6xl mb-3 sm:mb-4">🌙</div>
+            <h1 className="text-2xl sm:text-3xl font-bold mb-2">PAI Adventure</h1>
+            <p className="text-base sm:text-lg text-muted-foreground mb-3 sm:mb-4">Petualangan Pembelajaran Salat Kusuf</p>
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               Ikuti perjalanan spiritual saat gerhana matahari dan pelajari tata cara salat kusuf
             </p>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             {gameState.playerName ? (
               <>
-                <div className="text-center p-4 bg-green-50 rounded-lg border border-green-200">
-                  <p className="text-sm text-muted-foreground mb-1">Selamat datang,</p>
-                  <p className="text-lg font-semibold text-green-800">{gameState.playerName}</p>
+                <div className="text-center p-3 sm:p-4 bg-green-50 rounded-lg border border-green-200">
+                  <p className="text-xs sm:text-sm text-muted-foreground mb-1">Selamat datang,</p>
+                  <p className="text-base sm:text-lg font-semibold text-green-800 truncate">{gameState.playerName}</p>
                 </div>
 
-
-
-                <Button onClick={startGame} size="lg" className="w-full gap-2">
-                  <BookOpen className="w-5 h-5" />
+                <Button onClick={startGame} size="lg" className="w-full gap-2 text-sm sm:text-base">
+                  <BookOpen className="w-4 h-4 sm:w-5 sm:h-5" />
                   Mulai Petualangan
                 </Button>
               </>
             ) : (
-              <div className="text-center p-6 bg-yellow-50 rounded-lg border border-yellow-200">
-                <div className="text-4xl mb-3">🔐</div>
-                <h3 className="text-lg font-semibold mb-2">Login Diperlukan</h3>
-                <p className="text-sm text-muted-foreground mb-4">
+              <div className="text-center p-4 sm:p-6 bg-yellow-50 rounded-lg border border-yellow-200">
+                <div className="text-3xl sm:text-4xl mb-3">🔐</div>
+                <h3 className="text-base sm:text-lg font-semibold mb-2">Login Diperlukan</h3>
+                <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4 leading-relaxed">
                   Silakan login terlebih dahulu untuk memulai petualangan PAI Adventure
                 </p>
-                <Button onClick={() => window.location.href = '/login'} className="gap-2">
-                  <BookOpen className="w-4 h-4" />
+                <Button onClick={() => window.location.href = '/login'} className="gap-2 w-full sm:w-auto text-sm">
+                  <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   Ke Halaman Login
                 </Button>
               </div>
@@ -874,23 +1070,23 @@ const MasjidGame = () => {
   }
 
   return (
-    <div className="flex flex-col items-center gap-4 p-4">
-      <Card className="p-6 w-full max-w-4xl">
+    <div className="flex flex-col items-center gap-4 p-2 sm:p-4 overflow-x-hidden">
+      <Card className="p-3 sm:p-6 w-full max-w-4xl overflow-x-hidden">
         {/* Header */}
-        <div className="flex justify-between items-center mb-4">
-          <div>
-            <h2 className="text-2xl font-bold">🌙 PAI Adventure</h2>
-            <p className="text-sm text-muted-foreground">Selamat datang, {gameState.playerName}!</p>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+          <div className="flex-1 min-w-0">
+            <h2 className="text-lg sm:text-2xl font-bold truncate">🌙 PAI Adventure</h2>
+            <p className="text-xs sm:text-sm text-muted-foreground truncate">Selamat datang, {gameState.playerName}!</p>
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={() => setShowStats(true)} title="Statistik">
-              <Target className="w-4 h-4" />
+          <div className="flex gap-1.5 sm:gap-2 flex-shrink-0">
+            <Button variant="outline" size="sm" onClick={() => setShowStats(true)} title="Statistik" className="h-8 w-8 p-0">
+              <Target className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setShowAchievements(true)} title="Achievements">
-              <Award className="w-4 h-4" />
+            <Button variant="outline" size="sm" onClick={() => setShowAchievements(true)} title="Achievements" className="h-8 w-8 p-0">
+              <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setShowSettings(true)} title="Pengaturan">
-              <Settings className="w-4 h-4" />
+            <Button variant="outline" size="sm" onClick={() => setShowSettings(true)} title="Pengaturan" className="h-8 w-8 p-0">
+              <Settings className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </Button>
           </div>
         </div>
@@ -917,39 +1113,39 @@ const MasjidGame = () => {
         </div>
 
         {/* Game Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-4">
-          <Badge variant="outline" className="gap-1 justify-center">
-            <BookOpen className="w-4 h-4" />
-            Scene {gameState.currentScene + 1}/{scenes.length}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 mb-4">
+          <Badge variant="outline" className="gap-1 justify-center text-xs py-2">
+            <BookOpen className="w-3 h-3 sm:w-4 sm:h-4" />
+            <span className="hidden sm:inline">Scene </span>{gameState.currentScene + 1}/{scenes.length}
           </Badge>
-          <Badge variant="outline" className="gap-1 justify-center">
-            <Package className="w-4 h-4" />
-            Items: {gameState.inventory.length}
+          <Badge variant="outline" className="gap-1 justify-center text-xs py-2">
+            <Package className="w-3 h-3 sm:w-4 sm:h-4" />
+            <span className="hidden sm:inline">Items: </span>{gameState.inventory.length}
           </Badge>
-          <Badge variant="outline" className="gap-1 justify-center">
-            <Star className="w-4 h-4" />
-            Score: {gameState.score}
+          <Badge variant="outline" className="gap-1 justify-center text-xs py-2">
+            <Star className="w-3 h-3 sm:w-4 sm:h-4" />
+            <span className="hidden sm:inline">Score: </span>{gameState.score}
           </Badge>
-          <Badge variant="outline" className="gap-1 justify-center">
-            <Clock className="w-4 h-4" />
+          <Badge variant="outline" className="gap-1 justify-center text-xs py-2">
+            <Clock className="w-3 h-3 sm:w-4 sm:h-4" />
             {formatTime(gameState.timeSpent)}
           </Badge>
-          <Badge variant="outline" className="gap-1 justify-center">
-            <Award className="w-4 h-4" />
+          <Badge variant="outline" className="gap-1 justify-center text-xs py-2 col-span-2 sm:col-span-1">
+            <Award className="w-3 h-3 sm:w-4 sm:h-4" />
             {gameState.achievements.length}/{achievements.length}
           </Badge>
         </div>
 
         {/* Exploration Mode */}
         {gameState.showExploration && currentScene.explorationItems && (
-          <Card className="p-6 mb-4">
+          <Card className="p-4 sm:p-6 mb-4">
             <div className="text-center mb-4">
-              <h3 className="text-xl font-bold mb-2">🔍 {currentScene.title}</h3>
-              <p className="text-sm text-muted-foreground mb-2">{currentScene.storyText}</p>
-              <p className="text-xs text-blue-600">Klik item untuk mengumpulkannya. Item ⭐ wajib dikumpulkan!</p>
+              <h3 className="text-lg sm:text-xl font-bold mb-2">🔍 {currentScene.title}</h3>
+              <p className="text-xs sm:text-sm text-muted-foreground mb-2">{currentScene.storyText}</p>
+              <p className="text-[10px] sm:text-xs text-blue-600">Klik item untuk mengumpulkannya. Item ⭐ wajib dikumpulkan!</p>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-4 mb-4">
               {currentScene.explorationItems
                 .filter(item => {
                   // Hide mukena for male players
@@ -963,33 +1159,36 @@ const MasjidGame = () => {
                   return (
                 <Button
                   key={item.id}
-                  onClick={() => collectItem(item.id)}
-                  disabled={isCollected}
+                  onClick={() => !isCollected && collectItem(item.id)}
                   variant={isCollected ? "default" : "outline"}
-                  className="h-28 flex flex-col gap-2 relative"
+                  className={`h-24 sm:h-28 flex flex-col gap-1 sm:gap-2 relative transition-all p-2 ${
+                    isCollected 
+                      ? 'bg-primary text-primary-foreground cursor-default opacity-80' 
+                      : 'bg-white hover:bg-primary/10 hover:border-primary cursor-pointer'
+                  }`}
                 >
                   {item.importance === 'required' && !isCollected && (
-                    <Star className="w-4 h-4 absolute top-1 right-1 text-yellow-500" />
+                    <Star className="w-3 h-3 sm:w-4 sm:h-4 absolute top-1 right-1 text-yellow-500 fill-yellow-500 animate-pulse" />
                   )}
-                  <div className="text-3xl">{item.icon}</div>
-                  <div className={`text-xs text-center leading-tight ${
-                    isCollected ? 'line-through text-gray-500' : ''
+                  <div className="text-2xl sm:text-3xl">{item.icon}</div>
+                  <div className={`text-[10px] sm:text-xs text-center leading-tight font-medium ${
+                    isCollected ? 'text-white' : 'text-foreground'
                   }`}>
-                    {isCollected ? "✅ " + item.name : item.name}
+                    {item.name}
                   </div>
                   {isCollected && (
-                    <CheckCircle className="w-4 h-4 text-green-600" />
+                    <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-white absolute bottom-1 right-1" />
                   )}
                 </Button>
                 );
               })}
             </div>
 
-            <div className="flex justify-center gap-2">
-              <Button onClick={getHint} variant="outline" size="sm" className="gap-1">
+            <div className="flex flex-col sm:flex-row justify-center gap-2">
+              <Button onClick={getHint} variant="outline" size="sm" className="gap-1 text-xs sm:text-sm w-full sm:w-auto">
                 💡 Hint ({gameState.hintsUsed})
               </Button>
-              <Button onClick={backToStory} variant="default" className="gap-2">
+              <Button onClick={backToStory} variant="default" className="gap-2 text-xs sm:text-sm w-full sm:w-auto">
                 <ArrowRight className="w-4 h-4" />
                 Kembali ke Cerita
               </Button>
@@ -999,55 +1198,57 @@ const MasjidGame = () => {
 
         {/* Story Mode */}
         {!gameState.showExploration && (
-          <Card className="p-6 mb-4 min-h-[450px]">
+          <Card className="p-4 sm:p-6 mb-4 min-h-[350px] sm:min-h-[450px]">
             {/* Scene Header */}
-            <div className="text-center mb-6">
-              <div className="text-6xl mb-3">{currentScene.background}</div>
-              <h3 className="text-xl font-bold mb-2">{currentScene.title}</h3>
-              <p className="text-sm text-muted-foreground mb-3">{currentScene.location}</p>
+            <div className="text-center mb-4 sm:mb-6">
+              <div className="text-4xl sm:text-6xl mb-2 sm:mb-3">{currentScene.background}</div>
+              <h3 className="text-lg sm:text-xl font-bold mb-2">{currentScene.title}</h3>
+              <p className="text-xs sm:text-sm text-muted-foreground mb-2 sm:mb-3">{currentScene.location}</p>
               {currentScene.storyText && (
-                <p className="text-sm text-blue-700 bg-blue-50 p-3 rounded-lg italic">
+                <p className="text-xs sm:text-sm text-blue-700 bg-blue-50 p-2 sm:p-3 rounded-lg italic">
                   {currentScene.storyText}
                 </p>
               )}
             </div>
 
             {/* Character Dialog */}
-            <div className="flex items-start gap-4 mb-6">
-              <div className="text-4xl flex-shrink-0">{currentScene.character}</div>
+            <div className="flex items-start gap-2 sm:gap-4 mb-4 sm:mb-6">
+              <div className="text-3xl sm:text-4xl flex-shrink-0">{currentScene.character}</div>
               <div className="flex-1">
-                <div className="bg-muted/50 rounded-lg p-4">
-                  <div className="font-semibold text-sm mb-2 text-primary">{currentDialog.speaker}</div>
-                  <p className="text-sm leading-relaxed">{currentDialog.text}</p>
+                <div className="bg-muted/50 rounded-lg p-3 sm:p-4">
+                  <div className="font-semibold text-xs sm:text-sm mb-1 sm:mb-2 text-primary">{currentDialog.speaker}</div>
+                  <p className="text-xs sm:text-sm leading-relaxed">{currentDialog.text}</p>
                 </div>
               </div>
             </div>
 
             {/* Dialog Options */}
             {currentDialog.options ? (
-              <div className="space-y-3">
-                <p className="text-sm font-medium mb-3 text-center">💭 Pilih responmu:</p>
+              <div className="space-y-2 sm:space-y-3">
+                <p className="text-xs sm:text-sm font-medium mb-2 sm:mb-3 text-center">💭 Pilih responmu:</p>
                 {currentDialog.options.map((option, index) => (
                   <Button
                     key={index}
                     variant="outline"
-                    className="w-full justify-start text-left h-auto p-4 hover:bg-primary/5"
+                    className="w-full justify-start text-left h-auto p-3 sm:p-4 hover:bg-primary/5 overflow-hidden"
                     onClick={() => handleChoice(option)}
                   >
-                    <div className="flex items-center gap-3 flex-1">
-                      {option.showExploration ? (
-                        <Search className="w-5 h-5 flex-shrink-0 text-blue-600" />
-                      ) : (
-                        <ArrowRight className="w-5 h-5 flex-shrink-0 text-green-600" />
-                      )}
-                      <span className="flex-1 text-sm">{option.text}</span>
-                      <div className="flex gap-2">
+                    <div className="flex flex-col sm:flex-row items-start gap-2 w-full">
+                      <div className="flex items-start gap-2 flex-1 min-w-0">
+                        {option.showExploration ? (
+                          <Search className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 text-blue-600 mt-0.5" />
+                        ) : (
+                          <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 text-green-600 mt-0.5" />
+                        )}
+                        <span className="flex-1 text-xs sm:text-sm leading-tight sm:leading-relaxed break-words">{option.text}</span>
+                      </div>
+                      <div className="flex gap-1 sm:gap-2 flex-shrink-0 ml-6 sm:ml-0">
                         {option.score && (
-                          <Badge variant="secondary" className="text-xs">+{option.score}</Badge>
+                          <Badge variant="secondary" className="text-[10px] sm:text-xs px-1.5 sm:px-2 whitespace-nowrap">+{option.score}</Badge>
                         )}
                         {option.requiresItem && !gameState.inventory.includes(option.requiresItem) && (
-                          <Badge variant="destructive" className="text-xs">
-                            Perlu: {option.requiresItem}
+                          <Badge variant="destructive" className="text-[10px] sm:text-xs px-1.5 sm:px-2 whitespace-nowrap">
+                            Perlu
                           </Badge>
                         )}
                       </div>
@@ -1057,7 +1258,7 @@ const MasjidGame = () => {
               </div>
             ) : currentDialog !== currentScene.dialogs[currentScene.dialogs.length - 1] && (
               <div className="text-center">
-                <Button onClick={nextDialog} className="gap-2" size="lg">
+                <Button onClick={nextDialog} className="gap-2 text-sm sm:text-base w-full sm:w-auto" size="lg">
                   <ArrowRight className="w-4 h-4" />
                   Lanjutkan Cerita
                 </Button>
@@ -1068,17 +1269,17 @@ const MasjidGame = () => {
 
         {/* Inventory */}
         {gameState.inventory.length > 0 && (
-          <Card className="p-4 mb-4 bg-green-50">
-            <h4 className="font-bold mb-3 text-center text-green-800">📦 Inventory Saya</h4>
-            <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
+          <Card className="p-3 sm:p-4 mb-4 bg-green-50">
+            <h4 className="text-sm sm:text-base font-bold mb-2 sm:mb-3 text-center text-green-800">📦 Inventory Saya</h4>
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
               {[...new Set(gameState.inventory)].map((itemId) => {
                 const item = scenes
                   .flatMap(s => s.explorationItems || [])
                   .find(i => i.id === itemId);
                 return (
                   <div key={itemId} className="text-center p-2 bg-white rounded-lg border">
-                    <div className="text-lg mb-1">{item?.icon}</div>
-                    <div className="text-xs font-medium">{item?.name}</div>
+                    <div className="text-base sm:text-lg mb-1">{item?.icon}</div>
+                    <div className="text-[10px] sm:text-xs font-medium leading-tight">{item?.name}</div>
                   </div>
                 );
               })}
@@ -1088,78 +1289,78 @@ const MasjidGame = () => {
 
         {/* Completion */}
         {gameState.completed && (
-          <Card className="p-6 bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
+          <Card className="p-4 sm:p-6 bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
             <div className="text-center">
-              <div className="text-6xl mb-4">🎉</div>
-              <h3 className="text-2xl font-bold text-green-800 mb-2">Barakallahu Fiik, {gameState.playerName}!</h3>
-              <p className="text-sm text-muted-foreground mb-4">
+              <div className="text-4xl sm:text-6xl mb-3 sm:mb-4">🎉</div>
+              <h3 className="text-xl sm:text-2xl font-bold text-green-800 mb-2">Barakallahu Fiik, {gameState.playerName}!</h3>
+              <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4">
                 Alhamdulillah, kamu telah menyelesaikan PAI Adventure dengan sempurna!
               </p>
               
               {/* Grade Display */}
-              <div className="mb-6">
-                <div className="inline-flex items-center gap-3 bg-white p-4 rounded-lg border-2 border-green-200">
-                  <Trophy className="w-8 h-8 text-yellow-500" />
+              <div className="mb-4 sm:mb-6">
+                <div className="inline-flex items-center gap-2 sm:gap-3 bg-white p-3 sm:p-4 rounded-lg border-2 border-green-200">
+                  <Trophy className="w-6 h-6 sm:w-8 sm:h-8 text-yellow-500" />
                   <div>
-                    <div className={`text-3xl font-bold ${getGrade().color}`}>{getGrade().grade}</div>
-                    <div className="text-sm text-muted-foreground">{getGrade().description}</div>
+                    <div className={`text-2xl sm:text-3xl font-bold ${getGrade().color}`}>{getGrade().grade}</div>
+                    <div className="text-xs sm:text-sm text-muted-foreground">{getGrade().description}</div>
                   </div>
                 </div>
               </div>
               
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                <div className="bg-white p-3 rounded-lg border shadow-sm">
-                  <div className="text-lg font-bold text-blue-600">{gameState.score}/435</div>
-                  <div className="text-xs text-muted-foreground">Final Score</div>
-                  <div className="text-xs text-blue-500">{Math.round((gameState.score/435)*100)}%</div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 mb-4 sm:mb-6">
+                <div className="bg-white p-2 sm:p-3 rounded-lg border shadow-sm">
+                  <div className="text-base sm:text-lg font-bold text-blue-600">{gameState.score}/435</div>
+                  <div className="text-[10px] sm:text-xs text-muted-foreground">Final Score</div>
+                  <div className="text-[10px] sm:text-xs text-blue-500">{Math.round((gameState.score/435)*100)}%</div>
                 </div>
-                <div className="bg-white p-3 rounded-lg border shadow-sm">
-                  <div className="text-lg font-bold text-green-600">{formatTime(gameState.timeSpent)}</div>
-                  <div className="text-xs text-muted-foreground">Waktu Main</div>
-                  <div className="text-xs text-green-500">
+                <div className="bg-white p-2 sm:p-3 rounded-lg border shadow-sm">
+                  <div className="text-base sm:text-lg font-bold text-green-600">{formatTime(gameState.timeSpent)}</div>
+                  <div className="text-[10px] sm:text-xs text-muted-foreground">Waktu Main</div>
+                  <div className="text-[10px] sm:text-xs text-green-500">
                     {gameState.timeSpent < 300 ? 'Sangat Cepat!' : gameState.timeSpent < 600 ? 'Cepat' : 'Normal'}
                   </div>
                 </div>
-                <div className="bg-white p-3 rounded-lg border shadow-sm">
-                  <div className="text-lg font-bold text-purple-600">{gameState.inventory.length}</div>
-                  <div className="text-xs text-muted-foreground">Items Collected</div>
-                  <div className="text-xs text-purple-500">Kolektor Handal!</div>
+                <div className="bg-white p-2 sm:p-3 rounded-lg border shadow-sm">
+                  <div className="text-base sm:text-lg font-bold text-purple-600">{gameState.inventory.length}</div>
+                  <div className="text-[10px] sm:text-xs text-muted-foreground">Items</div>
+                  <div className="text-[10px] sm:text-xs text-purple-500">Kolektor!</div>
                 </div>
-                <div className="bg-white p-3 rounded-lg border shadow-sm">
-                  <div className="text-lg font-bold text-orange-600">{gameState.achievements.length}/{achievements.length}</div>
-                  <div className="text-xs text-muted-foreground">Achievements</div>
-                  <div className="text-xs text-orange-500">{Math.round((gameState.achievements.length/achievements.length)*100)}%</div>
+                <div className="bg-white p-2 sm:p-3 rounded-lg border shadow-sm">
+                  <div className="text-base sm:text-lg font-bold text-orange-600">{gameState.achievements.length}/{achievements.length}</div>
+                  <div className="text-[10px] sm:text-xs text-muted-foreground">Achievement</div>
+                  <div className="text-[10px] sm:text-xs text-orange-500">{Math.round((gameState.achievements.length/achievements.length)*100)}%</div>
                 </div>
               </div>
               
               {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row gap-3 justify-center mb-6">
-                <Button onClick={shareResults} className="gap-2 bg-green-600 hover:bg-green-700">
-                  <Share2 className="w-4 h-4" />
+              <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 justify-center mb-4 sm:mb-6">
+                <Button onClick={shareResults} className="gap-2 bg-green-600 hover:bg-green-700 text-sm w-full sm:w-auto">
+                  <Share2 className="w-3 h-3 sm:w-4 sm:h-4" />
                   Bagikan Hasil
                 </Button>
-                <Button onClick={() => setShowStats(true)} variant="outline" className="gap-2">
-                  <Target className="w-4 h-4" />
-                  Lihat Leaderboard
+                <Button onClick={() => setShowStats(true)} variant="outline" className="gap-2 text-sm w-full sm:w-auto">
+                  <Target className="w-3 h-3 sm:w-4 sm:h-4" />
+                  Leaderboard
                 </Button>
-                <Button onClick={resetGame} variant="outline" className="gap-2">
-                  <RotateCcw className="w-4 h-4" />
+                <Button onClick={resetGame} variant="outline" className="gap-2 text-sm w-full sm:w-auto">
+                  <RotateCcw className="w-3 h-3 sm:w-4 sm:h-4" />
                   Main Lagi
                 </Button>
               </div>
               
               {/* Motivational Message */}
-              <div className="p-4 bg-gradient-to-r from-blue-50 to-green-50 rounded-lg border border-blue-200">
-                <p className="text-sm text-blue-800 font-medium mb-2">💡 Pesan Pembelajaran</p>
-                <p className="text-xs text-blue-700 leading-relaxed mb-3">
+              <div className="p-3 sm:p-4 bg-gradient-to-r from-blue-50 to-green-50 rounded-lg border border-blue-200">
+                <p className="text-xs sm:text-sm text-blue-800 font-medium mb-2">💡 Pesan Pembelajaran</p>
+                <p className="text-[11px] sm:text-xs text-blue-700 leading-relaxed mb-2 sm:mb-3">
                   "Gerhana matahari mengajarkan kita tentang kebesaran Allah SWT. Seperti yang diajarkan Rasulullah ﷺ, 
                   mari kita jadikan setiap fenomena alam sebagai pengingat untuk selalu bertakwa dan memperbanyak ibadah."
                 </p>
                 <div className="text-center">
-                  <p className="text-xs text-green-700 font-medium">
+                  <p className="text-xs sm:text-sm text-green-700 font-medium break-words">
                     🤲 "رَبَّنَا مَا خَلَقْتَ هَٰذَا بَاطِلًا سُبْحَانَكَ"
                   </p>
-                  <p className="text-xs text-green-600 mt-1">
+                  <p className="text-[11px] sm:text-xs text-green-600 mt-1 leading-relaxed">
                     "Ya Tuhan kami, tiadalah Engkau menciptakan ini dengan sia-sia. Maha Suci Engkau."
                   </p>
                 </div>
@@ -1170,8 +1371,8 @@ const MasjidGame = () => {
 
         {/* Controls */}
         <div className="flex justify-center gap-2 mt-4">
-          <Button onClick={() => setShowExitConfirm(true)} variant="outline" className="gap-2">
-            <RotateCcw className="w-4 h-4" />
+          <Button onClick={() => setShowExitConfirm(true)} variant="outline" className="gap-2 text-xs sm:text-sm w-full sm:w-auto">
+            <RotateCcw className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             Reset Game
           </Button>
         </div>
@@ -1179,23 +1380,24 @@ const MasjidGame = () => {
 
       {/* Settings Modal */}
       {showSettings && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <Card className="p-6 w-full max-w-md">
-            <h3 className="text-lg font-bold mb-4">⚙️ Pengaturan</h3>
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+          <Card className="p-4 sm:p-6 w-full max-w-md mx-4">
+            <h3 className="text-base sm:text-lg font-bold mb-4">⚙️ Pengaturan</h3>
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span>Sound Effects</span>
+                <span className="text-sm sm:text-base">Sound Effects</span>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setGameState(prev => ({ ...prev, soundEnabled: !prev.soundEnabled }))}
+                  className="h-8 w-8 p-0"
                 >
                   {gameState.soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
                 </Button>
               </div>
 
             </div>
-            <Button onClick={() => setShowSettings(false)} className="w-full mt-4">
+            <Button onClick={() => setShowSettings(false)} className="w-full mt-4 text-sm sm:text-base">
               Tutup
             </Button>
           </Card>
@@ -1204,33 +1406,33 @@ const MasjidGame = () => {
 
       {/* Achievements Modal */}
       {showAchievements && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <Card className="p-6 w-full max-w-2xl max-h-[80vh] overflow-y-auto">
-            <h3 className="text-lg font-bold mb-4">🏆 Achievements ({gameState.achievements.length}/{achievements.length})</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+          <Card className="p-4 sm:p-6 w-full max-w-2xl max-h-[85vh] overflow-y-auto mx-4">
+            <h3 className="text-base sm:text-lg font-bold mb-4">🏆 Achievements ({gameState.achievements.length}/{achievements.length})</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-3">
               {achievements.map(achievement => (
                 <div
                   key={achievement.id}
-                  className={`p-3 rounded-lg border ${
+                  className={`p-2.5 sm:p-3 rounded-lg border ${
                     gameState.achievements.includes(achievement.id)
                       ? 'bg-green-50 border-green-200'
                       : 'bg-gray-50 border-gray-200'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="text-2xl">{achievement.icon}</div>
-                    <div className="flex-1">
-                      <div className="font-semibold text-sm">{achievement.name}</div>
-                      <div className="text-xs text-muted-foreground">{achievement.description}</div>
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <div className="text-xl sm:text-2xl flex-shrink-0">{achievement.icon}</div>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-semibold text-xs sm:text-sm truncate">{achievement.name}</div>
+                      <div className="text-[10px] sm:text-xs text-muted-foreground leading-tight">{achievement.description}</div>
                     </div>
                     {gameState.achievements.includes(achievement.id) && (
-                      <CheckCircle className="w-5 h-5 text-green-600" />
+                      <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-600 flex-shrink-0" />
                     )}
                   </div>
                 </div>
               ))}
             </div>
-            <Button onClick={() => setShowAchievements(false)} className="w-full mt-4">
+            <Button onClick={() => setShowAchievements(false)} className="w-full mt-4 text-sm sm:text-base">
               Tutup
             </Button>
           </Card>
@@ -1239,58 +1441,58 @@ const MasjidGame = () => {
 
       {/* Statistics Modal */}
       {showStats && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <Card className="p-6 w-full max-w-2xl max-h-[80vh] overflow-y-auto">
-            <h3 className="text-lg font-bold mb-4">📊 Statistik & Leaderboard</h3>
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+          <Card className="p-4 sm:p-6 w-full max-w-2xl max-h-[85vh] overflow-y-auto mx-4">
+            <h3 className="text-base sm:text-lg font-bold mb-4">📊 Statistik & Leaderboard</h3>
             
             {/* Game Statistics */}
-            <div className="mb-6">
-              <h4 className="font-semibold mb-3">🎮 Statistik Global</h4>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
-                  <div className="text-lg font-bold text-blue-600">{getGameStats().totalPlays}</div>
-                  <div className="text-xs text-blue-700">Total Permainan</div>
+            <div className="mb-4 sm:mb-6">
+              <h4 className="text-sm sm:text-base font-semibold mb-3">🎮 Statistik Global</h4>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3">
+                <div className="bg-blue-50 p-2 sm:p-3 rounded-lg border border-blue-200">
+                  <div className="text-base sm:text-lg font-bold text-blue-600">{getGameStats().totalPlays}</div>
+                  <div className="text-[10px] sm:text-xs text-blue-700 leading-tight">Total Permainan</div>
                 </div>
-                <div className="bg-green-50 p-3 rounded-lg border border-green-200">
-                  <div className="text-lg font-bold text-green-600">{getGameStats().bestScore}</div>
-                  <div className="text-xs text-green-700">Skor Tertinggi</div>
+                <div className="bg-green-50 p-2 sm:p-3 rounded-lg border border-green-200">
+                  <div className="text-base sm:text-lg font-bold text-green-600">{getGameStats().bestScore}</div>
+                  <div className="text-[10px] sm:text-xs text-green-700 leading-tight">Skor Tertinggi</div>
                 </div>
-                <div className="bg-purple-50 p-3 rounded-lg border border-purple-200">
-                  <div className="text-lg font-bold text-purple-600">{getGameStats().averageScore}</div>
-                  <div className="text-xs text-purple-700">Rata-rata Skor</div>
+                <div className="bg-purple-50 p-2 sm:p-3 rounded-lg border border-purple-200">
+                  <div className="text-base sm:text-lg font-bold text-purple-600">{getGameStats().averageScore}</div>
+                  <div className="text-[10px] sm:text-xs text-purple-700 leading-tight">Rata-rata Skor</div>
                 </div>
-                <div className="bg-orange-50 p-3 rounded-lg border border-orange-200">
-                  <div className="text-lg font-bold text-orange-600">{formatTime(getGameStats().averageTime)}</div>
-                  <div className="text-xs text-orange-700">Rata-rata Waktu</div>
+                <div className="bg-orange-50 p-2 sm:p-3 rounded-lg border border-orange-200">
+                  <div className="text-base sm:text-lg font-bold text-orange-600">{formatTime(getGameStats().averageTime)}</div>
+                  <div className="text-[10px] sm:text-xs text-orange-700 leading-tight">Rata-rata Waktu</div>
                 </div>
               </div>
             </div>
 
             {/* Leaderboard */}
             <div>
-              <h4 className="font-semibold mb-3">🏆 Top 10 Leaderboard</h4>
+              <h4 className="text-sm sm:text-base font-semibold mb-3">🏆 Top 10 Leaderboard</h4>
               <div className="space-y-2 max-h-60 overflow-y-auto">
                 {getLeaderboard().length > 0 ? (
                   getLeaderboard().map((entry, index) => (
-                    <div key={index} className={`p-3 rounded-lg border ${
+                    <div key={index} className={`p-2.5 sm:p-3 rounded-lg border ${
                       entry.playerName === gameState.playerName ? 'bg-yellow-50 border-yellow-200' : 'bg-gray-50 border-gray-200'
                     }`}>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <div className="text-lg font-bold">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+                          <div className="text-base sm:text-lg font-bold flex-shrink-0">
                             {index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `#${index + 1}`}
                           </div>
-                          <div>
-                            <div className="font-semibold text-sm">{entry.playerName}</div>
-                            <div className="text-xs text-muted-foreground">
+                          <div className="flex-1 min-w-0">
+                            <div className="font-semibold text-xs sm:text-sm truncate">{entry.playerName}</div>
+                            <div className="text-[10px] sm:text-xs text-muted-foreground">
                               {new Date(entry.completedAt).toLocaleDateString('id-ID')}
                             </div>
                           </div>
                         </div>
-                        <div className="text-right">
-                          <div className="font-bold text-sm">{entry.score} pts</div>
-                          <div className="text-xs text-muted-foreground">
-                            {entry.grade} • {formatTime(entry.timeSpent)} • {entry.achievements} achievements
+                        <div className="text-right flex-shrink-0">
+                          <div className="font-bold text-xs sm:text-sm whitespace-nowrap">{entry.score} pts</div>
+                          <div className="text-[9px] sm:text-xs text-muted-foreground whitespace-nowrap">
+                            {entry.grade} • {formatTime(entry.timeSpent)}
                           </div>
                         </div>
                       </div>
@@ -1298,15 +1500,15 @@ const MasjidGame = () => {
                   ))
                 ) : (
                   <div className="text-center py-8 text-muted-foreground">
-                    <div className="text-4xl mb-2">🏆</div>
-                    <p className="text-sm">Belum ada data leaderboard</p>
-                    <p className="text-xs">Selesaikan game untuk masuk leaderboard!</p>
+                    <div className="text-3xl sm:text-4xl mb-2">🏆</div>
+                    <p className="text-xs sm:text-sm">Belum ada data leaderboard</p>
+                    <p className="text-[10px] sm:text-xs">Selesaikan game untuk masuk leaderboard!</p>
                   </div>
                 )}
               </div>
             </div>
             
-            <Button onClick={() => setShowStats(false)} className="w-full mt-4">
+            <Button onClick={() => setShowStats(false)} className="w-full mt-4 text-sm sm:text-base">
               Tutup
             </Button>
           </Card>
@@ -1315,19 +1517,19 @@ const MasjidGame = () => {
 
       {/* Exit Confirmation Modal */}
       {showExitConfirm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <Card className="p-6 w-full max-w-md">
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+          <Card className="p-4 sm:p-6 w-full max-w-md mx-4">
             <div className="text-center">
-              <div className="text-4xl mb-4">⚠️</div>
-              <h3 className="text-lg font-bold mb-2">Konfirmasi Reset</h3>
-              <p className="text-sm text-muted-foreground mb-6">
+              <div className="text-3xl sm:text-4xl mb-3 sm:mb-4">⚠️</div>
+              <h3 className="text-base sm:text-lg font-bold mb-2">Konfirmasi Reset</h3>
+              <p className="text-xs sm:text-sm text-muted-foreground mb-4 sm:mb-6 leading-relaxed">
                 Apakah kamu yakin ingin mereset game? Semua progress akan hilang dan tidak bisa dikembalikan.
               </p>
-              <div className="flex gap-3">
+              <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
                 <Button 
                   onClick={() => setShowExitConfirm(false)} 
                   variant="outline" 
-                  className="flex-1"
+                  className="flex-1 text-sm sm:text-base"
                 >
                   Batal
                 </Button>
@@ -1337,9 +1539,52 @@ const MasjidGame = () => {
                     resetGame();
                   }} 
                   variant="destructive" 
-                  className="flex-1"
+                  className="flex-1 text-sm sm:text-base"
                 >
                   Ya, Reset
+                </Button>
+              </div>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* Item Detail Modal */}
+      {showItemDetail && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4 overflow-y-auto">
+          <Card className="p-4 sm:p-6 w-full max-w-3xl my-8 max-h-[90vh] overflow-y-auto bg-white shadow-2xl">
+            <div className="mb-4">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="text-4xl sm:text-5xl">{showItemDetail.icon}</div>
+                <div className="flex-1">
+                  <h3 className="text-xl sm:text-2xl font-bold text-primary">{showItemDetail.name}</h3>
+                  <p className="text-xs sm:text-sm text-muted-foreground">{showItemDetail.description}</p>
+                </div>
+              </div>
+              
+              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-4 sm:p-6 rounded-lg border-2 border-blue-300 mb-4 shadow-inner">
+                <div className="prose prose-sm sm:prose max-w-none">
+                  <pre className="whitespace-pre-wrap font-sans text-[11px] sm:text-sm leading-relaxed text-gray-900 font-medium">
+                    {showItemDetail.detailContent}
+                  </pre>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+                <Button 
+                  onClick={() => setShowItemDetail(null)} 
+                  variant="outline" 
+                  className="w-full sm:w-auto text-sm sm:text-base"
+                >
+                  Tutup
+                </Button>
+                <Button 
+                  onClick={confirmCollectItem}
+                  className="w-full sm:flex-1 bg-primary hover:bg-primary/90 gap-2 text-xs sm:text-sm"
+                >
+                  <CheckCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <span className="hidden sm:inline">Sudah Paham, Ambil Item (+{showItemDetail.importance === 'required' ? '15' : '10'} poin)</span>
+                  <span className="sm:hidden">Ambil (+{showItemDetail.importance === 'required' ? '15' : '10'})</span>
                 </Button>
               </div>
             </div>

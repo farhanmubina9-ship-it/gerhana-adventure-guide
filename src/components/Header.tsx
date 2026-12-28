@@ -62,13 +62,13 @@ export default function Header() {
   }, []);
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur">
-      <div className="container mx-auto flex h-14 items-center justify-between px-4">
-        <div className="flex items-center gap-6">
-          <Link to="/" className="font-semibold" onClick={close}>Gerhana Guide</Link>
+      <div className="container mx-auto flex h-10 items-center justify-between px-4">
+        <div className="flex items-center gap-4">
+          <Link to="/" className="font-semibold text-sm" onClick={close}>Gerhana Guide</Link>
         </div>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex gap-4 text-sm">
+        <nav className="hidden md:flex gap-3 text-xs">
           <Link className={cn("hover:text-primary", isActive("/") && "text-primary font-medium")} to="/">Beranda</Link>
           <Link className={cn("hover:text-primary", isActive("/materi") && "text-primary font-medium")} to="/materi">Materi</Link>
           <Link className={cn("hover:text-primary", isActive("/prayer") && "text-primary font-medium")} to="/prayer">Tata Cara</Link>
@@ -79,16 +79,23 @@ export default function Header() {
         </nav>
 
         {/* Right controls (kept outside nav) */}
-        <div className="flex items-center gap-2">
-          <EclipseModeToggle className="text-muted-foreground" />
+        <div className="flex items-center gap-1.5">
+          <Link 
+            to="/scene1-demo"
+            onMouseEnter={() => prefetchRoute('/scene1-demo')}
+            className="hidden md:inline text-[10px] text-muted-foreground/50 hover:text-primary transition-colors underline"
+          >
+            🌙 Scene 1
+          </Link>
+          <EclipseModeToggle className="text-muted-foreground scale-75" />
           {firstName && (
-            <span className="hidden md:inline text-sm text-muted-foreground">Halo, {firstName}</span>
+            <span className="hidden md:inline text-xs text-muted-foreground">Halo, {firstName}</span>
           )}
           {firstName && (
             <button
               type="button"
               onClick={logout}
-              className="hidden md:inline text-sm text-muted-foreground hover:text-foreground"
+              className="hidden md:inline text-xs text-muted-foreground hover:text-foreground"
             >
               Keluar
             </button>
@@ -96,7 +103,7 @@ export default function Header() {
           {!profile && (
             <Link
               to="/login"
-              className={cn("inline-flex text-sm hover:text-primary", isActive("/login") && "text-primary font-medium")}
+              className={cn("inline-flex text-xs hover:text-primary", isActive("/login") && "text-primary font-medium")}
               onClick={close}
             >
               Masuk
@@ -105,10 +112,10 @@ export default function Header() {
           <button
             type="button"
             aria-label="Buka menu"
-            className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-md border border-border hover:bg-muted/40"
+            className="md:hidden inline-flex h-7 w-7 items-center justify-center rounded-md border border-border hover:bg-muted/40"
             onClick={() => setOpen(!open)}
           >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
@@ -116,7 +123,7 @@ export default function Header() {
       {/* Mobile menu panel */}
       {open && (
         <div className="md:hidden border-t bg-background/95 backdrop-blur">
-          <div className="container mx-auto px-4 py-3 flex flex-col gap-3 text-sm">
+          <div className="container mx-auto px-4 py-2 flex flex-col gap-2 text-xs">
             {firstName && (
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Halo, {firstName}</span>
