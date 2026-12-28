@@ -1,73 +1,106 @@
-# Welcome to your Lovable project
+# 🌙 PAI Adventure — Gerhana Adventure Guide
 
-## Project info
+An open-source, offline-first interactive learning web app and Android APK (via Capacitor) teaching **Salat Gerhana** (solar & lunar eclipse prayer) for 8th-grade Islamic Religious Education (*Pendidikan Agama Islam / PAI*) students in Indonesia.
 
-**URL**: https://lovable.dev/projects/65e1d9cb-0fb9-4497-aef5-2219ae21cc00
+## Why This Project Exists
 
-## How can I edit this code?
+Teachers and students in Indonesia often lack freely licensed, interactive, and offline-capable Islamic educational software that can run cleanly on both low-end Android phones and desktop browsers. **PAI Adventure** provides a customizable, open-source template that educators and developers can run, adapt, and extend to other PAI topics without licensing barriers.
 
-There are several ways of editing your application.
+## Features
 
-**Use Lovable**
+- **Structured Learning Modules** — Digestible cards covering definition (*Kusuf*/*Khusuf*), timing, evidence (*dalil*), and spiritual lessons.
+- **Visual Prayer Guide** — Step-by-step *Tata Cara Salat Gerhana* with Arabic text, Indonesian translations, and movement illustrations.
+- **Interactive Mini-Games** — Canvas-based adventure scenes (`MasjidGame` and `OptimizedScene1`) with audio feedback, dialogue choices, and points.
+- **Quiz, Progress Tracking & Badges** — Self-paced completion tracking with achievement badges (*Pemula Sejati* to *Master PAI*).
+- **Completion Certificate** — Downloadable and shareable certificate with customizable teacher details and signature pad.
+- **Solar & Lunar Themes** — Light (*Solar*) and dark (*Lunar*) modes tailored to the eclipse theme.
+- **Offline-First PWA & Android APK** — Service worker caching, web app manifest, and Capacitor 7 Android project with ready-to-use build scripts.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/65e1d9cb-0fb9-4497-aef5-2219ae21cc00) and start prompting.
+## Pedagogical Design
 
-Changes made via Lovable will be committed automatically to this repo.
+The learning flow and UI are aligned with two motivation frameworks:
 
-**Use your preferred IDE**
+- **Self-Determination Theory (SDT)** — Autonomy (self-paced module navigation), Competence (chunked steps, instant feedback, badges), and Relatedness (personal tone and community/family values).
+- **Keller's ARCS Model** — Attention (visual variety & interactive scenes), Relevance (faith & daily-life connection), Confidence (step-by-step visual guidance), and Satisfaction (toast celebrations, badges, certificate).
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+See the full evaluation in [docs/analisis-sdt-arcs.md](./docs/analisis-sdt-arcs.md).
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+## Tech Stack
 
-Follow these steps:
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui, Lucide Icons
+- **Interactive & Animation:** HTML5 Canvas, Framer Motion, Three.js / React Three Fiber
+- **Mobile & Offline:** Capacitor 7 (Android), Service Worker, Web App Manifest
+- **Deployment:** Netlify (`netlify.toml`) & Android Debug/Release APK (`build-apk.ps1` / `build-apk.bat`)
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+## Getting Started
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+### Prerequisites
 
-# Step 3: Install the necessary dependencies.
-npm i
+- Node.js 18+ and npm
+- *(Optional, for Android APK)* JDK 17+ and Android Studio / Android SDK
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+### Run Locally
+
+```bash
+git clone https://github.com/farhanmubina9-ship-it/gerhana-adventure-guide.git
+cd gerhana-adventure-guide
+npm install --legacy-peer-deps
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+### Production Build
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```bash
+npm run build
+npm run preview
+```
 
-**Use GitHub Codespaces**
+### Android APK Build
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```bash
+# Sync web build to Android and open Android Studio
+npm run android:build
 
-## What technologies are used for this project?
+# Build debug APK on Windows
+npm run android:apk:build       # PowerShell (build-apk.ps1)
+npm run android:apk:build:bat   # Command Prompt (build-apk.bat)
+```
 
-This project is built with:
+For full instructions and troubleshooting, see [docs/BUILD_APK_GUIDE.md](./docs/BUILD_APK_GUIDE.md).
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## Documentation
 
-## How can I deploy this project?
+All project documentation is organized in [`docs/`](./docs/README.md):
 
-Simply open [Lovable](https://lovable.dev/projects/65e1d9cb-0fb9-4497-aef5-2219ae21cc00) and click on Share -> Publish.
+- [docs/analisis-sdt-arcs.md](./docs/analisis-sdt-arcs.md) — SDT & ARCS motivational model and UI evaluation
+- [docs/BUILD_APK_GUIDE.md](./docs/BUILD_APK_GUIDE.md) — Android APK build & offline testing guide
+- [docs/OPTIMIZATION_SUMMARY.md](./docs/OPTIMIZATION_SUMMARY.md) — Scene 1 optimization summary
+- [docs/SCENE1_OPTIMIZATION.md](./docs/SCENE1_OPTIMIZATION.md) — Technical documentation for Scene 1
+- [docs/SCENE1_README.md](./docs/SCENE1_README.md) — Gameplay & learning objectives for Scene 1
 
-## Can I connect a custom domain to my Lovable project?
+## Project Structure
 
-Yes, you can!
+```text
+gerhana-adventure-guide/
+├── android/          # Capacitor Android project
+├── docs/             # Guides, optimization notes, and SDT/ARCS evaluation
+├── public/           # Manifest, icons, and offline service worker
+├── src/
+│   ├── assets/       # Illustrations and visual assets
+│   ├── components/   # Reusable UI, quiz, prayer, badge, and game components
+│   ├── hooks/        # Audio, canvas animation, toast, and mobile hooks
+│   ├── lib/          # Progress tracking and utility helpers
+│   └── pages/        # App routes (Index, Materi, Prayer, Quiz, Game, Progress, Certificate)
+├── build-apk.bat     # Windows CMD APK build helper
+├── build-apk.ps1     # Windows PowerShell APK build helper
+├── capacitor.config.ts
+└── netlify.toml
+```
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## Contributing
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Contributions from educators, designers, and developers are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a Pull Request.
+
+## License
+
+This project is open source and available under the [MIT License](./LICENSE).
